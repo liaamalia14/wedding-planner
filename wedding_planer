@@ -1,1 +1,42 @@
+const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbyOXGdkZ9zCFqZ4S3ZqvWn7wEkDIgFpiMi_gwSwbcSYvD9ELWJkDzcvFlxccruhB7O1bQ/exec";
+const urlParams = new URLSearchParams(window.location.search);
+const API_URL = urlParams.get('api') || DEFAULT_API_URL;
 
+// 1. Tarik data terbaru dari Google Sheets saat aplikasi dibuka
+async function syncFromSheets() {
+  try {
+    const res = await fetch(`${API_URL}?action=read_state`);
+    const json = await res.json();
+    if (json.status === 'success' && json.data) {
+      Object.assign(state, json.data);
+      localStorage.setItem('thewedding_state_v1', JSON.stringify(state));
+      if (typeof renderAll === 'function') renderAll();
+      showToast('Data tersinkronisasi dengan Google Sheets');
+    }
+  } catch (err) {
+    console.warn('Mode offline / gagal fetch Sheets:', err);
+  }
+}
+
+// 2. Simpan otomatis ke Google Sheets setiap kali ada perubahan
+let saveTimer = null;
+function saveToSheetsDebounced() {
+  localStorage.setItem('thewedding_state_v1', JSON.stringify(state));
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'save_state', data: state })
+      });
+    } catch (err) {
+      console.error('Gagal menyimpan ke Sheets:', err);
+    }
+  }, 800); // debounce 800ms agar tidak spam request saat mengetik
+}
+
+// Jalankan saat halaman pertama kali dimuat
+window.addEventListener('DOMContentLoaded', () => {
+  syncFromSheets();
+});
