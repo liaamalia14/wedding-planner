@@ -53,7 +53,6 @@
     .font-editorial {
       font-family: 'Cormorant Garamond', serif;
     }
-    /* Custom scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -68,45 +67,99 @@
     .flow-card-active {
       box-shadow: 0 0 0 3px rgba(200, 109, 81, 0.35), 0 10px 25px -5px rgba(110, 43, 54, 0.15);
     }
-    .glass-panel {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row pb-20 lg:pb-0">
 
-  <!-- Toast Notification Container (Replaces alert) -->
+  <!-- Toast Notification Container (Replaces alert/confirm) -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Settings Modal for Couple Names & Baseline Config -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-brand-dark/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 border border-brand-rose/40 shadow-2xl animate-fade-in">
+      <div class="flex items-center justify-between pb-4 border-b border-brand-rose/20">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-brand-peach text-brand-burgundy flex items-center justify-center">
+            <i data-lucide="settings" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-editorial text-2xl font-bold text-brand-dark">Pengaturan Profil</h3>
+            <p class="text-[11px] text-stone-500">Kustomisasi nama calon pengantin & parameter dasar</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-xl text-stone-400 hover:bg-stone-100 hover:text-stone-700 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveProfileSettings(event)" class="mt-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1">Calon Pengantin Pria</label>
+            <input type="text" id="set-groom-name" placeholder="Nama Calon Pria" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-brand-cream/40 focus:outline-none focus:border-brand-burgundy">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1">Calon Pengantin Wanita</label>
+            <input type="text" id="set-bride-name" placeholder="Nama Calon Wanita" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-brand-cream/40 focus:outline-none focus:border-brand-burgundy">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1">Tanggal Mulai Rencana</label>
+            <input type="date" id="set-start-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-brand-cream/40 focus:outline-none focus:border-brand-burgundy">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1">Baseline Income / Bln (Rp)</label>
+            <input type="number" id="set-baseline-income" min="0" step="500000" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-brand-cream/40 focus:outline-none focus:border-brand-burgundy">
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-stone-100 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeSettingsModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-stone-600 hover:bg-stone-100 transition">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-burgundy text-white text-xs font-bold hover:opacity-95 transition shadow-sm flex items-center gap-1.5">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span>Simpan Pengaturan</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Sidebar Navigation (Desktop) -->
   <aside class="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-brand-rose/30 z-30">
     <!-- Brand Header -->
     <div class="p-6 border-b border-brand-rose/20">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-burgundy to-brand-terracotta flex items-center justify-center text-white shadow-md">
-          <i data-lucide="heart-handshake" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <span class="font-editorial text-2xl font-bold tracking-tight text-brand-burgundy">thewedding<span class="text-brand-terracotta">.co</span></span>
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">Milestone-Gated Planner</p>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-burgundy to-brand-terracotta flex items-center justify-center text-white shadow-md">
+            <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span class="font-editorial text-2xl font-bold tracking-tight text-brand-burgundy">thewedding<span class="text-brand-terracotta">.co</span></span>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">Milestone-Gated Planner</p>
+          </div>
         </div>
       </div>
 
-      <!-- Couple Profile Pill -->
+      <!-- Couple Profile Pill with Settings Trigger -->
       <div class="mt-5 p-3.5 rounded-2xl bg-brand-cream border border-brand-rose/30">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-xs text-stone-500">Proyek Pernikahan</p>
-            <p class="font-bold text-sm text-brand-dark">Rama & Pasangan</p>
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-[11px] text-stone-500">Proyek Pernikahan</p>
+            <p id="sidebar-couple-names" class="font-bold text-sm text-brand-dark truncate">Calon Pria & Calon Wanita</p>
           </div>
-          <span id="sidebar-gate-badge" class="px-2.5 py-1 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800">
-            GATE: 26.7%
-          </span>
+          <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-white border border-brand-rose/40 text-brand-burgundy hover:bg-brand-peach transition shrink-0" title="Pengaturan Nama Calon Pengantin">
+            <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+          </button>
         </div>
-        <div class="mt-2.5 pt-2.5 border-t border-brand-rose/20 flex justify-between text-[11px] text-stone-500">
-          <span>Mulai: 20 Sep 2026</span>
-          <span id="sidebar-latest-cp">Cek: 28 Nov 2026</span>
+        <div class="mt-2.5 pt-2.5 border-t border-brand-rose/20 flex items-center justify-between text-[11px] text-stone-500">
+          <span id="sidebar-start-date">Mulai: -</span>
+          <span id="sidebar-gate-badge" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800">
+            GATE: 0%
+          </span>
         </div>
       </div>
     </div>
@@ -116,7 +169,7 @@
       <button onclick="switchTab('gate')" id="nav-gate" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition-all bg-brand-burgundy text-white shadow-sm">
         <span class="flex items-center gap-3">
           <i data-lucide="git-branch" class="w-4 h-4"></i>
-          1. Financial Gate & Pos Fleksibel
+          1. Financial Gate & Pos
         </span>
         <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/20">Core</span>
       </button>
@@ -132,7 +185,7 @@
       <button onclick="switchTab('savings')" id="nav-savings" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-stone-600 hover:bg-brand-peach/50 transition-all">
         <span class="flex items-center gap-3">
           <i data-lucide="flag" class="w-4 h-4"></i>
-          3. Monthly Checkpoint & Kas
+          3. Checkpoint & Kas
         </span>
       </button>
 
@@ -149,31 +202,40 @@
 
     <!-- Bottom Quick Controls -->
     <div class="p-4 border-t border-brand-rose/20 space-y-2 bg-brand-cream/50">
+      <button onclick="openSettingsModal()" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-white border border-brand-rose/40 text-brand-burgundy hover:bg-brand-peach/50 transition flex items-center justify-center gap-2 shadow-2xs">
+        <i data-lucide="user-cog" class="w-3.5 h-3.5"></i>
+        <span>Setting Calon Pengantin</span>
+      </button>
       <button onclick="toggleSimulateAchieved()" id="btn-sim-sidebar" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-brand-teal text-white hover:opacity-95 transition flex items-center justify-center gap-2 shadow-sm">
         <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
         <span>Simulasi Gate Tercapai</span>
       </button>
-      <button onclick="resetPrototype()" class="w-full py-2 px-3 rounded-xl text-xs font-medium text-stone-500 hover:text-brand-burgundy hover:bg-brand-peach/50 transition flex items-center justify-center gap-1.5">
-        <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
-        <span>Reset ke Checkpoint 28 Nov</span>
+      <button onclick="clearAllLocalData()" class="w-full py-2 px-3 rounded-xl text-xs font-medium text-stone-500 hover:text-rose-700 hover:bg-rose-50 transition flex items-center justify-center gap-1.5">
+        <i data-lucide="trash-2" class="w-3 h-3"></i>
+        <span>Bersihkan Semua Data</span>
       </button>
     </div>
   </aside>
 
   <!-- Mobile Top Header -->
   <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-brand-rose/30 px-4 py-3 flex items-center justify-between">
-    <div class="flex items-center gap-2.5">
-      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-burgundy to-brand-terracotta flex items-center justify-center text-white">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-burgundy to-brand-terracotta flex items-center justify-center text-white shrink-0">
         <i data-lucide="heart-handshake" class="w-4 h-4"></i>
       </div>
-      <div>
+      <div class="min-w-0">
         <span class="font-editorial text-xl font-bold text-brand-burgundy">thewedding<span class="text-brand-terracotta">.co</span></span>
-        <span class="block text-[10px] text-stone-500 -mt-1">Rama & Pasangan • Flexible Gate Planner</span>
+        <span id="mobile-couple-names" class="block text-[10px] text-stone-500 -mt-1 truncate">Calon Pria & Calon Wanita</span>
       </div>
     </div>
-    <button onclick="toggleSimulateAchieved()" id="btn-sim-mobile" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-brand-teal text-white shadow-sm">
-      Simulasi Gate
-    </button>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="openSettingsModal()" class="p-2 rounded-lg bg-brand-cream border border-brand-rose/40 text-brand-burgundy" title="Pengaturan">
+        <i data-lucide="settings" class="w-4 h-4"></i>
+      </button>
+      <button onclick="toggleSimulateAchieved()" id="btn-sim-mobile" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-brand-teal text-white shadow-sm">
+        Simulasi Gate
+      </button>
+    </div>
   </header>
 
   <!-- Main Content Area -->
@@ -185,19 +247,19 @@
         <!-- KPI 1: Dana Terkumpul -->
         <div class="bg-white rounded-2xl p-5 border border-brand-rose/30 shadow-sm relative overflow-hidden">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-stone-500">Dana Terkumpul (Rama)</span>
+            <span id="kpi-collected-label" class="text-xs font-semibold text-stone-500">Dana Terkumpul</span>
             <span class="p-2 rounded-xl bg-brand-peach text-brand-burgundy">
               <i data-lucide="piggy-bank" class="w-4 h-4"></i>
             </span>
           </div>
-          <p id="kpi-collected" class="mt-2 text-2xl font-extrabold text-brand-dark">Rp 40.000.000</p>
+          <p id="kpi-collected" class="mt-2 text-2xl font-extrabold text-brand-dark">Rp 0</p>
           <div class="mt-3">
             <div class="flex justify-between text-xs font-semibold mb-1">
-              <span id="kpi-percent-text" class="text-brand-terracotta">26,7% dari Target</span>
+              <span id="kpi-percent-text" class="text-brand-terracotta">0,0% dari Target</span>
               <span id="kpi-target-short" class="text-stone-400">Rp 150 Jt</span>
             </div>
             <div class="w-full h-2 bg-brand-peach rounded-full overflow-hidden">
-              <div id="kpi-progress-bar" class="h-full bg-gradient-to-r from-brand-terracotta to-brand-burgundy rounded-full transition-all duration-500" style="width: 26.67%"></div>
+              <div id="kpi-progress-bar" class="h-full bg-gradient-to-r from-brand-terracotta to-brand-burgundy rounded-full transition-all duration-500" style="width: 0%"></div>
             </div>
           </div>
         </div>
@@ -210,9 +272,9 @@
               <i data-lucide="target" class="w-4 h-4"></i>
             </span>
           </div>
-          <p id="kpi-gap" class="mt-2 text-2xl font-extrabold text-brand-dark">Rp 110.000.000</p>
+          <p id="kpi-gap" class="mt-2 text-2xl font-extrabold text-brand-dark">Rp 150.000.000</p>
           <p id="kpi-velocity-note" class="mt-2 text-xs text-stone-500 leading-relaxed">
-            Pace saat ini: <strong class="text-brand-teal">Rp 20 Jt/bln</strong> • Butuh <strong class="text-brand-terracotta">Rp 27,5 Jt/bln</strong> (4 bln sisa)
+            Target Gate: <strong class="text-brand-teal">Rp 150 Jt</strong> • Silakan mulai catat setoran tabungan.
           </p>
         </div>
 
@@ -226,7 +288,7 @@
           </div>
           <p id="kpi-survival" class="mt-2 text-2xl font-extrabold text-emerald-800">Income Rp 10 Jt/bln</p>
           <p id="kpi-survival-desc" class="mt-2 text-xs text-stone-500 leading-relaxed">
-            Syarat menikah: <strong>Rp 150 Jt</strong> (Rumah, Kendaraan, Pesta, After Nikah). Belum tercapai = <strong>Cari uang lagi</strong>.
+            Syarat menikah: <strong id="kpi-survival-target">Rp 150 Jt</strong> terpenuhi. Belum tercapai = <strong>Cari uang lagi</strong>.
           </p>
         </div>
 
@@ -250,7 +312,7 @@
       <!-- ===================================================================== -->
       <div id="tab-gate" class="tab-content space-y-6">
         
-        <!-- Interactive State Machine Diagram (Mirrors User's Uploaded Flowchart) -->
+        <!-- Interactive State Machine Diagram -->
         <div class="bg-white rounded-3xl p-5 sm:p-7 border border-brand-rose/30 shadow-sm">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-brand-rose/20">
             <div>
@@ -283,16 +345,16 @@
               <div>
                 <div class="flex items-center justify-between mb-3">
                   <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-brand-teal text-white">Tahap 1 • Target 3–6 Bulan</span>
-                  <span class="text-xs font-bold text-brand-teal">20 Sep 2026</span>
+                  <span id="flow-start-date" class="text-xs font-bold text-brand-teal">-</span>
                 </div>
 
                 <div class="space-y-2.5">
-                  <div class="p-3 rounded-xl bg-white border border-stone-200 shadow-xs">
+                  <div class="p-3 rounded-xl bg-white border border-stone-200 shadow-2xs">
                     <p class="text-[11px] text-stone-400 font-semibold">Baseline Income</p>
-                    <p class="text-sm font-extrabold text-brand-dark">Rp 10.000.000 / bulan</p>
+                    <p id="flow-baseline-income" class="text-sm font-extrabold text-brand-dark">Rp 10.000.000 / bulan</p>
                   </div>
 
-                  <div class="p-3 rounded-xl bg-white border border-stone-200 shadow-xs">
+                  <div class="p-3 rounded-xl bg-white border border-stone-200 shadow-2xs">
                     <div class="flex justify-between items-center mb-1.5">
                       <p class="text-[11px] text-stone-400 font-semibold">Target Biaya Fleksibel</p>
                       <span id="flow-target-total" class="text-xs font-extrabold text-brand-burgundy">Rp 150.000.000</span>
@@ -306,7 +368,7 @@
 
               <div class="mt-4 pt-3 border-t border-brand-teal/15 flex items-center justify-between text-xs">
                 <span class="text-stone-500">Dana Terkumpul:</span>
-                <span id="flow-checkpoint-val" class="font-extrabold text-brand-terracotta">Rp 40.000.000</span>
+                <span id="flow-checkpoint-val" class="font-extrabold text-brand-terracotta">Rp 0</span>
               </div>
             </div>
 
@@ -318,7 +380,7 @@
                   <span class="px-2 py-0.5 rounded text-[11px] font-extrabold bg-emerald-100 text-emerald-800">GATE: YES (100–150 JT)</span>
                   <i data-lucide="unlock" class="w-4 h-4 text-emerald-600"></i>
                 </div>
-                <p id="flow-yes-title" class="font-bold text-sm text-brand-dark">Tercapai Goal Rama (≥ Rp 150 Jt)</p>
+                <p id="flow-yes-title" class="font-bold text-sm text-brand-dark">Tercapai Goal (≥ Rp 150 Jt)</p>
                 <p class="text-xs text-stone-500 mt-1">Pos anggaran fleksibel terkunci aman. Langsung membuka akses penuh ke tahap <strong>Wedding Preparation</strong>.</p>
               </div>
 
@@ -336,7 +398,7 @@
                   </div>
                   <div class="p-2 rounded-lg bg-emerald-900 text-white">
                     <span class="font-bold block">2. Fondasi Bertahan Hidup</span>
-                    <span class="text-emerald-200">Income 10 Jt/bln + 4 Pos 150 Jt terpenuhi baru lanjut menikah</span>
+                    <span class="text-emerald-200">Syarat target terpenuhi baru lanjut menikah</span>
                   </div>
                 </div>
                 <div class="mt-2.5 flex items-center justify-between text-[11px] font-bold text-brand-teal bg-white/80 px-2.5 py-1.5 rounded-lg">
@@ -390,7 +452,7 @@
         <!-- Flexible Pos Editor & Chart Row -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           
-          <!-- Left: Flexible Pos Editor (Target Gate 100 - 150 Juta) -->
+          <!-- Left: Flexible Pos Editor -->
           <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-brand-rose/30 shadow-sm flex flex-col justify-between">
             <div>
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-brand-rose/20">
@@ -415,9 +477,7 @@
               </div>
 
               <!-- Editable Pos List -->
-              <div id="flexible-pos-editor-list" class="mt-4 space-y-3">
-                <!-- Populated dynamically via JS -->
-              </div>
+              <div id="flexible-pos-editor-list" class="mt-4 space-y-3"></div>
 
               <!-- Add New Custom Pos Form -->
               <form onsubmit="addNewBudgetPos(event)" class="mt-4 pt-4 border-t border-dashed border-stone-200 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
@@ -436,7 +496,7 @@
               </form>
             </div>
 
-            <!-- Gate Range Validation Bar (100 Jt - 150 Jt Rule) -->
+            <!-- Gate Range Validation Bar -->
             <div id="pos-validation-banner" class="mt-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
                 <i id="pos-validation-icon" data-lucide="check-circle-2" class="w-5 h-5 text-emerald-700 shrink-0"></i>
@@ -463,9 +523,7 @@
               <canvas id="allocationChart"></canvas>
             </div>
 
-            <div id="chart-legend-list" class="space-y-2 text-xs max-h-40 overflow-y-auto pr-1">
-              <!-- Populated dynamically via JS -->
-            </div>
+            <div id="chart-legend-list" class="space-y-2 text-xs max-h-40 overflow-y-auto pr-1"></div>
           </div>
         </div>
 
@@ -476,7 +534,7 @@
               <span class="text-xs font-bold uppercase tracking-wider text-brand-terracotta">Simulator Akselerasi Gate</span>
               <h2 class="font-editorial text-2xl font-bold text-brand-dark">Simulasi "Cari Uang Lagi" vs "Plan Ulang"</h2>
             </div>
-            <span class="text-xs font-semibold text-stone-400">Baseline: 28 Nov 2026 (Rp 40 Jt)</span>
+            <span id="sim-baseline-tag" class="text-xs font-semibold text-stone-400">Baseline Saldo: Rp 0</span>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
@@ -484,16 +542,16 @@
               <!-- Slider 1: Tabungan dari Gaji Pokok -->
               <div class="p-3.5 rounded-2xl bg-brand-cream border border-brand-rose/20">
                 <div class="flex justify-between text-xs font-bold mb-1.5">
-                  <span class="text-stone-700">Tabung dari Gaji (Rp 10 Jt)</span>
+                  <span id="sim-income-title" class="text-stone-700">Tabung dari Gaji</span>
                   <span id="sim-base-save-label" class="text-brand-teal">Rp 5.000.000</span>
                 </div>
-                <input type="range" id="sim-base-save" min="2000000" max="7000000" step="500000" value="5000000" oninput="updateSimulator()" class="w-full accent-brand-teal cursor-pointer">
+                <input type="range" id="sim-base-save" min="1000000" max="10000000" step="500000" value="5000000" oninput="updateSimulator()" class="w-full accent-brand-teal cursor-pointer">
                 <p class="text-[11px] text-stone-500 mt-1">
                   Fondasi bertahan hidup: <strong id="sim-living-cost" class="text-emerald-700">Rp 5.000.000/bln</strong>
                 </p>
               </div>
 
-              <!-- Slider 2: Cari Uang Lagi (Side Income / Pasangan) -->
+              <!-- Slider 2: Cari Uang Lagi -->
               <div class="p-3.5 rounded-2xl bg-brand-cream border border-brand-rose/20">
                 <div class="flex justify-between text-xs font-bold mb-1.5">
                   <span class="text-stone-700">Cari Uang Lagi / Pasangan</span>
@@ -510,14 +568,14 @@
             <div class="lg:col-span-5 p-4 rounded-2xl bg-brand-burgundy text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <p class="text-[11px] uppercase tracking-wider text-brand-rose font-bold">Estimasi Gate Tercapai</p>
-                <p id="sim-eta-date" class="text-lg font-extrabold mt-0.5">Mei 2027 (6 Bulan lagi)</p>
+                <p id="sim-eta-date" class="text-lg font-extrabold mt-0.5">-</p>
                 <p id="sim-eta-advice" class="text-[11px] text-white/80 mt-0.5">
                   Menyesuaikan total target gate fleksibel saat ini.
                 </p>
               </div>
               <div class="text-left sm:text-right shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-white/15">
                 <span class="text-[10px] text-brand-rose block">Est. Wedding Party</span>
-                <span id="sim-party-date" class="text-base font-bold">Mei 2028</span>
+                <span id="sim-party-date" class="text-base font-bold">-</span>
               </div>
             </div>
           </div>
@@ -525,7 +583,141 @@
       </div>
 
       <!-- ===================================================================== -->
-      <!-- TAB 2: MONTHLY CHECKPOINT LIST, TABUNGAN & FONDASI BERTAHAN HIDUP     -->
+      <!-- TAB 2: STARTER PACK PERSIAPAN DIRI SEBELUM PERNIKAHAN                 -->
+      <!-- ===================================================================== -->
+      <div id="tab-starterpack" class="tab-content hidden space-y-6">
+        <div class="bg-white rounded-3xl p-6 border border-brand-rose/30 shadow-sm">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-brand-rose/20">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold mb-2">
+                <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+                <span>Parameter & Self-Readiness Before Marriage</span>
+              </div>
+              <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-brand-dark">Starter Pack Persiapan Diri Menuju Pernikahan</h2>
+              <p class="text-xs text-stone-500 mt-1">
+                Checklist kesiapan spiritual, keilmuan, finansial pribadi, dan kesehatan fisik untuk kedua calon pengantin. Anda bebas menambah, menghapus item, atau mengosongkan daftar.
+              </p>
+            </div>
+
+            <!-- Overall Starter Pack Progress Pill -->
+            <div class="flex flex-wrap items-center gap-3 bg-brand-cream px-4 py-3 rounded-2xl border border-brand-rose/30 shrink-0">
+              <div>
+                <span id="sp-groom-stat-label" class="text-[10px] font-bold uppercase text-brand-teal block">Calon Pria</span>
+                <span id="sp-rama-pct" class="text-base font-extrabold text-brand-teal">0%</span>
+              </div>
+              <div class="h-8 w-px bg-brand-rose/40"></div>
+              <div>
+                <span id="sp-bride-stat-label" class="text-[10px] font-bold uppercase text-brand-terracotta block">Calon Wanita</span>
+                <span id="sp-pasangan-pct" class="text-base font-extrabold text-brand-terracotta">0%</span>
+              </div>
+              <div class="h-8 w-px bg-brand-rose/40"></div>
+              <div>
+                <span class="text-[10px] font-bold uppercase text-stone-500 block">Gabungan</span>
+                <span id="sp-overall-pct" class="text-base font-extrabold text-emerald-800">0%</span>
+                <span id="sp-overall-count" class="text-[11px] font-semibold text-stone-500 ml-1">(0/0)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bulk Action Bar for Starter Pack -->
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs text-stone-500">
+              Kelola item target kesiapan diri secara mandiri per individu:
+            </p>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="restoreStarterPackTemplates()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-cream border border-brand-rose/40 text-brand-burgundy hover:bg-brand-peach transition flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>Muat Template Rekomendasi</span>
+              </button>
+              <button type="button" onclick="clearAllStarterPack()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 transition flex items-center gap-1.5">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>Hapus Semua Starter Pack</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Add Custom Starter Pack Item Form -->
+          <form onsubmit="addStarterPackItem(event)" class="mt-3 p-4 rounded-2xl bg-brand-cream/70 border border-brand-rose/25 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div class="sm:col-span-2">
+              <select id="sp-new-owner" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs font-bold bg-white text-brand-burgundy focus:outline-none focus:border-brand-burgundy">
+                <option value="rama">Untuk: Calon Pria</option>
+                <option value="pasangan">Untuk: Calon Wanita</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <select id="sp-new-cat" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs font-semibold bg-white focus:outline-none focus:border-brand-burgundy">
+                <option value="ibadah">Ibadah</option>
+                <option value="agama">Keilmuan Agama</option>
+                <option value="dunia">Keilmuan Dunia</option>
+                <option value="keuangan">Keuangan</option>
+                <option value="fisik">Kesehatan Fisik</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <input type="text" id="sp-new-title" placeholder="Target persiapan diri baru..." required class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs bg-white focus:outline-none focus:border-brand-burgundy">
+            </div>
+            <div class="sm:col-span-2">
+              <input type="text" id="sp-new-target" placeholder="Target (2x/pekan)" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs bg-white focus:outline-none focus:border-brand-burgundy">
+            </div>
+            <div class="sm:col-span-2">
+              <button type="submit" class="w-full h-full py-2 px-3 rounded-xl bg-brand-burgundy text-white text-xs font-bold hover:opacity-95 transition flex items-center justify-center gap-1">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Tambah</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Two-Side Starter Pack Columns -->
+          <div class="mt-6 grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <!-- SIDE 1: GROOM -->
+            <div class="rounded-3xl bg-teal-50/40 border-2 border-brand-teal/25 p-4 sm:p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-brand-teal/20">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div id="sp-groom-avatar" class="w-9 h-9 rounded-xl bg-brand-teal text-white flex items-center justify-center font-extrabold text-sm shadow-2xs shrink-0">
+                    P
+                  </div>
+                  <div class="min-w-0">
+                    <h3 id="sp-groom-heading" class="font-editorial text-xl font-bold text-brand-dark truncate">Starter Pack: Calon Pria</h3>
+                    <p class="text-[11px] text-stone-500">Kesiapan calon suami sebelum akad</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span id="sp-rama-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-brand-teal text-white">0 / 0</span>
+                  <button type="button" onclick="clearOwnerStarterPack('rama')" class="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-white transition" title="Hapus semua item sisi ini">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+              <div id="starter-pack-rama" class="space-y-4"></div>
+            </div>
+
+            <!-- SIDE 2: BRIDE -->
+            <div class="rounded-3xl bg-brand-peach/35 border-2 border-brand-terracotta/25 p-4 sm:p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2 pb-3 border-b border-brand-terracotta/20">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div id="sp-bride-avatar" class="w-9 h-9 rounded-xl bg-brand-terracotta text-white flex items-center justify-center font-extrabold text-sm shadow-2xs shrink-0">
+                    W
+                  </div>
+                  <div class="min-w-0">
+                    <h3 id="sp-bride-heading" class="font-editorial text-xl font-bold text-brand-dark truncate">Starter Pack: Calon Wanita</h3>
+                    <p class="text-[11px] text-stone-500">Kesiapan calon istri sebelum akad</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span id="sp-pasangan-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-brand-terracotta text-white">0 / 0</span>
+                  <button type="button" onclick="clearOwnerStarterPack('pasangan')" class="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-white transition" title="Hapus semua item sisi ini">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+              <div id="starter-pack-pasangan" class="space-y-4"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 3: MONTHLY CHECKPOINT LIST, TABUNGAN & FONDASI BERTAHAN HIDUP     -->
       <!-- ===================================================================== -->
       <div id="tab-savings" class="tab-content hidden space-y-6">
         
@@ -547,18 +739,18 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-bold text-stone-700 mb-1">Label Bulan / Fase</label>
-                  <input type="text" id="cp-label" placeholder="Misal: Bulan ke-3 (Des 2026)" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-brand-cream/40 focus:outline-none focus:border-brand-teal">
+                  <input type="text" id="cp-label" placeholder="Misal: Bulan ke-1" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-brand-cream/40 focus:outline-none focus:border-brand-teal">
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-stone-700 mb-1">Tanggal Checkpoint</label>
-                  <input type="date" id="cp-date" value="2026-12-28" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-brand-cream/40 focus:outline-none focus:border-brand-teal">
+                  <input type="date" id="cp-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-brand-cream/40 focus:outline-none focus:border-brand-teal">
                 </div>
               </div>
 
               <div>
                 <label class="block text-xs font-bold text-stone-700 mb-1">Posisi Dana Terkumpul Saat Checkpoint (Rp)</label>
                 <div class="flex gap-2">
-                  <input type="number" id="cp-fund" min="0" step="500000" placeholder="Misal: 65000000" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-brand-teal">
+                  <input type="number" id="cp-fund" min="0" step="500000" placeholder="Misal: 25000000" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-brand-teal">
                   <button type="button" onclick="fillCurrentFundToCp()" class="px-3 py-2 rounded-xl bg-brand-peach text-brand-burgundy text-[11px] font-bold whitespace-nowrap hover:bg-brand-rose/40 transition" title="Isi sesuai saldo kas saat ini">
                     Pakai Saldo Kini
                   </button>
@@ -566,8 +758,8 @@
               </div>
 
               <div>
-                <label class="block text-xs font-bold text-stone-700 mb-1">Pencapaian Bulan Ini (Pisahkan baris / koma)</label>
-                <textarea id="cp-achievements" rows="3" placeholder="Contoh:&#10;- Dana terkumpul tembus 65 Juta&#10;- Tambahan side-project freelance 10 Jt cair&#10;- Fondasi bertahan hidup 30 Jt tetap utuh" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-brand-teal"></textarea>
+                <label class="block text-xs font-bold text-stone-700 mb-1">Pencapaian Bulan Ini (Pisahkan baris / titik koma)</label>
+                <textarea id="cp-achievements" rows="3" placeholder="Contoh:&#10;- Dana terkumpul mencapai target bulan ini&#10;- Tambahan side-project freelance cair&#10;- Fondasi bertahan hidup tetap terjaga" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-brand-teal"></textarea>
               </div>
 
               <div>
@@ -596,13 +788,11 @@
                   <p class="text-xs text-stone-500">Rekam jejak progres tiap bulan dari awal perencanaan hingga target tercapai.</p>
                 </div>
                 <span id="cp-count-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-brand-peach text-brand-burgundy w-fit">
-                  2 Checkpoint
+                  0 Checkpoint
                 </span>
               </div>
 
-              <div id="checkpoint-list-container" class="mt-4 space-y-3.5 max-h-[520px] overflow-y-auto pr-1">
-                <!-- Populated dynamically by JS -->
-              </div>
+              <div id="checkpoint-list-container" class="mt-4 space-y-3.5 max-h-[520px] overflow-y-auto pr-1"></div>
             </div>
           </div>
         </div>
@@ -626,11 +816,11 @@
                 <div>
                   <label class="block text-xs font-bold text-stone-700 mb-1">Sumber Dana</label>
                   <select id="tx-source" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm bg-brand-cream/40 focus:outline-none focus:border-brand-burgundy">
-                    <option value="Gaji Rutin (Rp 10 Jt/bln)">Gaji Rutin Rama (Rp 10 Jt/bln)</option>
+                    <option value="Tabungan Gaji Rutin">Tabungan Gaji Rutin</option>
                     <option value="Cari Uang Lagi: Side Project / Freelance">Cari Uang Lagi: Side Project / Freelance</option>
                     <option value="Cari Uang Lagi: Bonus / Komisi">Cari Uang Lagi: Bonus / Komisi</option>
                     <option value="Kontribusi Tabungan Pasangan">Kontribusi Tabungan Pasangan</option>
-                    <option value="Likuidasi Aset / Tabungan Lama">Likuidasi Aset / Tabungan Lama</option>
+                    <option value="Likuidasi Aset / Tabungan Awal">Likuidasi Aset / Tabungan Awal</option>
                   </select>
                 </div>
 
@@ -647,17 +837,17 @@
 
                 <div>
                   <label class="block text-xs font-bold text-stone-700 mb-1">Tanggal Transaksi</label>
-                  <input type="date" id="tx-date" value="2026-12-28" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-brand-burgundy">
+                  <input type="date" id="tx-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-brand-burgundy">
                 </div>
 
                 <div>
                   <label class="block text-xs font-bold text-stone-700 mb-1">Catatan (Opsional)</label>
-                  <input type="text" id="tx-note" placeholder="Misal: Setoran Checkpoint Bulan ke-3" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-brand-burgundy">
+                  <input type="text" id="tx-note" placeholder="Misal: Setoran tabungan bulan ini" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-brand-burgundy">
                 </div>
 
                 <button type="submit" class="w-full py-3 px-4 rounded-xl bg-brand-burgundy text-white font-bold text-sm hover:opacity-95 transition shadow-md flex items-center justify-center gap-2">
                   <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
-                  <span>Simpan Setoran ke Goal Rama</span>
+                  <span>Simpan Setoran ke Kas Goal</span>
                 </button>
               </form>
             </div>
@@ -669,25 +859,25 @@
                   <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
                   <span>FONDASI BERTAHAN HIDUP</span>
                 </span>
-                <span class="text-xs font-bold text-emerald-300">INCOME 10 JT/BLN</span>
+                <span id="guardrail-income-badge" class="text-xs font-bold text-emerald-300">INCOME 10 JT/BLN</span>
               </div>
               <h3 class="font-editorial text-2xl font-bold">Syarat Lanjut Menikah vs Cari Uang Lagi</h3>
               <p class="text-xs text-emerald-100/80 mt-1.5 leading-relaxed">
-                Saat ini <strong>belum ada dana darurat terpisah (Rp 0)</strong>. Maksud <em>Fondasi Bertahan Hidup</em> pada diagram adalah: dengan <strong>income Rp 10.000.000/bulan</strong>, pernikahan baru dilanjutkan jika target <strong>Rp 150.000.000</strong> untuk 4 pos utama (<strong>Rumah, Kendaraan, Biaya Pesta, dan Biaya After Nikah</strong>) sudah terkumpul. Jika belum tercapai, fokus tetap pada jalur <strong>Cari Uang Lagi</strong>.
+                Prinsip <em>Fondasi Bertahan Hidup</em> memastikan kebutuhan hidup bulanan tidak terganggu. Pernikahan baru dilanjutkan apabila target pos anggaran utama (<strong>Biaya Pesta, Sewa Rumah, Kendaraan, dan Biaya After Nikah</strong>) sudah terkumpul penuh. Jika belum tercapai, fokus tetap pada jalur <strong>Cari Uang Lagi</strong>.
               </p>
             </div>
           </div>
 
-          <!-- Right: Ledger History & Checkpoint Table -->
+          <!-- Right: Ledger History -->
           <div class="lg:col-span-7 bg-white rounded-3xl p-6 border border-brand-rose/30 shadow-sm">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-brand-rose/20">
               <div>
-                <h2 class="font-editorial text-2xl font-bold text-brand-dark">Buku Kas Akumulasi Goal Rama</h2>
-                <p class="text-xs text-stone-500">Riwayat mutasi dana sejak Created Date (20 Sep 2026) hingga hari ini.</p>
+                <h2 class="font-editorial text-2xl font-bold text-brand-dark">Buku Kas Akumulasi Goal</h2>
+                <p class="text-xs text-stone-500">Riwayat mutasi setoran dana persiapan pernikahan.</p>
               </div>
               <div class="text-left sm:text-right">
                 <span class="text-[11px] text-stone-400 block">Total Terkumpul</span>
-                <span id="ledger-total-badge" class="text-lg font-extrabold text-brand-burgundy">Rp 40.000.000</span>
+                <span id="ledger-total-badge" class="text-lg font-extrabold text-brand-burgundy">Rp 0</span>
               </div>
             </div>
 
@@ -701,9 +891,7 @@
                     <th class="py-3 px-2 text-center">Aksi</th>
                   </tr>
                 </thead>
-                <tbody id="savings-ledger-body" class="divide-y divide-stone-100 text-sm">
-                  <!-- Populated via JS -->
-                </tbody>
+                <tbody id="savings-ledger-body" class="divide-y divide-stone-100 text-sm"></tbody>
               </table>
             </div>
           </div>
@@ -711,7 +899,7 @@
       </div>
 
       <!-- ===================================================================== -->
-      <!-- TAB 3: WEDDING PREPARATION (GATED BY FINANCIAL MILESTONE)             -->
+      <!-- TAB 4: WEDDING PREPARATION (GATED BY FINANCIAL MILESTONE)             -->
       <!-- ===================================================================== -->
       <div id="tab-prep" class="tab-content hidden space-y-6">
         
@@ -725,7 +913,7 @@
               <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-amber-200 text-amber-950">Mode Perencanaan • Komitmen DP Terkunci</span>
               <h2 class="font-editorial text-xl sm:text-2xl font-bold text-amber-950 mt-1">Wedding Preparation Belum Dibuka Penuh</h2>
               <p class="text-xs text-amber-900/80 mt-0.5 leading-relaxed">
-                Sesuai alur diagram, fokus utama saat ini adalah menutup gap <strong>Rp <span id="banner-gap-val">110.000.000</span></strong> melalui jalur <em>Cari Uang Lagi</em> tanpa mengganggu Fondasi Bertahan Hidup. Anda tetap dapat menyusun draf checklist di bawah.
+                Sesuai alur diagram, fokus utama saat ini adalah menutup gap <strong>Rp <span id="banner-gap-val">150.000.000</span></strong> melalui jalur <em>Cari Uang Lagi</em> tanpa mengganggu Fondasi Bertahan Hidup. Anda tetap dapat menyusun draf checklist di bawah.
               </p>
             </div>
           </div>
@@ -743,7 +931,7 @@
               <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-emerald-400 text-emerald-950">Gate "Yes" Terpenuhi • Timeline 6–12 Bulan Aktif</span>
               <h2 class="font-editorial text-xl sm:text-2xl font-bold mt-1">Workspace Eksekusi Wedding Preparation</h2>
               <p class="text-xs text-emerald-100/85 mt-0.5 leading-relaxed">
-                Seluruh pos anggaran fleksibel telah aman. Silakan catat realisasi DP vendor serta pantau kelengkapan 4 Sprint menuju <strong>Wedding Party in 12 Bulan</strong>.
+                Seluruh pos anggaran fleksibel telah aman. Silakan catat realisasi DP vendor serta pantau kelengkapan Sprint menuju <strong>Wedding Party in 12 Bulan</strong>.
               </p>
             </div>
           </div>
@@ -759,17 +947,13 @@
             </div>
           </div>
 
-          <div id="prep-pos-cards" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <!-- Populated dynamically via JS -->
-          </div>
+          <div id="prep-pos-cards" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
           <!-- Expense Recording Form -->
           <form onsubmit="addExpenseRecord(event)" class="mt-5 pt-5 border-t border-brand-rose/20 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
             <div class="sm:col-span-3">
               <label class="block text-xs font-bold text-stone-700 mb-1">Pilih Pos Anggaran</label>
-              <select id="exp-pos-id" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-xs font-semibold bg-brand-cream/40 focus:outline-none focus:border-brand-burgundy">
-                <!-- Populated dynamically -->
-              </select>
+              <select id="exp-pos-id" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 text-xs font-semibold bg-brand-cream/40 focus:outline-none focus:border-brand-burgundy"></select>
             </div>
             <div class="sm:col-span-4">
               <label class="block text-xs font-bold text-stone-700 mb-1">Keterangan Vendor / Kebutuhan</label>
@@ -787,12 +971,10 @@
             </div>
           </form>
 
-          <div id="expense-list-container" class="mt-4 space-y-2">
-            <!-- Populated dynamically via JS -->
-          </div>
+          <div id="expense-list-container" class="mt-4 space-y-2"></div>
         </div>
 
-        <!-- MODUL BARU: PENGGUNAAN ANGGARAN PESTA (RINCIAN VENDOR & REALISASI) -->
+        <!-- PENGGUNAAN ANGGARAN PESTA (RINCIAN VENDOR & REALISASI) -->
         <div class="bg-white rounded-3xl p-6 border border-brand-rose/30 shadow-sm space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-brand-rose/20">
             <div>
@@ -843,17 +1025,13 @@
           </form>
 
           <!-- Tabel / Kartu Rincian Vendor Pesta -->
-          <div id="party-vendor-list" class="space-y-2.5">
-            <!-- Populated dynamically via JS -->
-          </div>
+          <div id="party-vendor-list" class="space-y-2.5"></div>
 
           <!-- Form Catat Realisasi Pembayaran Vendor Pesta -->
           <form onsubmit="addPartyPayment(event)" class="pt-4 border-t border-brand-rose/20 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
             <div class="sm:col-span-4">
               <label class="block text-[11px] font-bold text-stone-600 mb-1">Tautkan ke Vendor Pesta</label>
-              <select id="pp-vendor-id" required class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs font-semibold bg-brand-cream/40 focus:outline-none focus:border-brand-burgundy">
-                <!-- Populated dynamically -->
-              </select>
+              <select id="pp-vendor-id" required class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs font-semibold bg-brand-cream/40 focus:outline-none focus:border-brand-burgundy"></select>
             </div>
             <div class="sm:col-span-3">
               <label class="block text-[11px] font-bold text-stone-600 mb-1">Keterangan Pembayaran</label>
@@ -880,7 +1058,7 @@
           </form>
         </div>
 
-        <!-- 4-Sprint Execution Roadmap Checklist -->
+        <!-- Execution Roadmap Checklist -->
         <div class="bg-white rounded-3xl p-6 border border-brand-rose/30 shadow-sm">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-brand-rose/20">
             <div>
@@ -889,7 +1067,7 @@
               <p class="text-xs text-stone-500">Tambah, edit nama tahap/fase, atau hapus checklist persiapan sesuai kebutuhan acara Anda.</p>
             </div>
             <span id="checklist-progress-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-brand-peach text-brand-burgundy w-fit">
-              0 / 10 Selesai
+              0 / 0 Selesai
             </span>
           </div>
 
@@ -910,120 +1088,7 @@
             </div>
           </form>
 
-          <div id="sprint-checklist-container" class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Populated dynamically via JS -->
-          </div>
-        </div>
-      </div>
-
-      <!-- ===================================================================== -->
-      <!-- TAB 4: STARTER PACK PERSIAPAN DIRI SEBELUM PERNIKAHAN                 -->
-      <!-- ===================================================================== -->
-      <div id="tab-starterpack" class="tab-content hidden space-y-6">
-        <div class="bg-white rounded-3xl p-6 border border-brand-rose/30 shadow-sm">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-brand-rose/20">
-            <div>
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold mb-2">
-                <i data-lucide="compass" class="w-3.5 h-3.5"></i>
-                <span>Parameter & Self-Readiness Before Marriage</span>
-              </div>
-              <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-brand-dark">Starter Pack Persiapan Diri Menuju Pernikahan</h2>
-              <p class="text-xs text-stone-500 mt-1">
-                Checklist kesiapan spiritual, keilmuan, finansial pribadi, dan kesehatan fisik selama masa akumulasi dana menuju pernikahan.
-              </p>
-            </div>
-
-            <!-- Overall Starter Pack Progress Pill -->
-            <div class="flex flex-wrap items-center gap-3 bg-brand-cream px-4 py-3 rounded-2xl border border-brand-rose/30 shrink-0">
-              <div>
-                <span class="text-[10px] font-bold uppercase text-brand-teal block">Rama</span>
-                <span id="sp-rama-pct" class="text-base font-extrabold text-brand-teal">0%</span>
-              </div>
-              <div class="h-8 w-px bg-brand-rose/40"></div>
-              <div>
-                <span class="text-[10px] font-bold uppercase text-brand-terracotta block">Pasangan</span>
-                <span id="sp-pasangan-pct" class="text-base font-extrabold text-brand-terracotta">0%</span>
-              </div>
-              <div class="h-8 w-px bg-brand-rose/40"></div>
-              <div>
-                <span class="text-[10px] font-bold uppercase text-stone-500 block">Gabungan</span>
-                <span id="sp-overall-pct" class="text-base font-extrabold text-emerald-800">0%</span>
-                <span id="sp-overall-count" class="text-[11px] font-semibold text-stone-500 ml-1">(0/44)</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Add Custom Starter Pack Item Form (Two-Side Selector) -->
-          <form onsubmit="addStarterPackItem(event)" class="mt-5 p-4 rounded-2xl bg-brand-cream/70 border border-brand-rose/25 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-            <div class="sm:col-span-2">
-              <select id="sp-new-owner" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs font-bold bg-white text-brand-burgundy focus:outline-none focus:border-brand-burgundy">
-                <option value="rama">Untuk: Rama</option>
-                <option value="pasangan">Untuk: Pasangan</option>
-              </select>
-            </div>
-            <div class="sm:col-span-3">
-              <select id="sp-new-cat" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs font-semibold bg-white focus:outline-none focus:border-brand-burgundy">
-                <option value="ibadah">Ibadah</option>
-                <option value="agama">Keilmuan Agama</option>
-                <option value="dunia">Keilmuan Dunia</option>
-                <option value="keuangan">Keuangan</option>
-                <option value="fisik">Kesehatan Fisik</option>
-              </select>
-            </div>
-            <div class="sm:col-span-3">
-              <input type="text" id="sp-new-title" placeholder="Target persiapan diri baru..." required class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs bg-white focus:outline-none focus:border-brand-burgundy">
-            </div>
-            <div class="sm:col-span-2">
-              <input type="text" id="sp-new-target" placeholder="Target (2x/pekan)" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs bg-white focus:outline-none focus:border-brand-burgundy">
-            </div>
-            <div class="sm:col-span-2">
-              <button type="submit" class="w-full h-full py-2 px-3 rounded-xl bg-brand-burgundy text-white text-xs font-bold hover:opacity-95 transition flex items-center justify-center gap-1">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                <span>Tambah</span>
-              </button>
-            </div>
-          </form>
-
-          <!-- Two-Side Starter Pack Columns: Left (Rama) & Right (Pasangan) -->
-          <div class="mt-6 grid grid-cols-1 xl:grid-cols-2 gap-6">
-            <!-- SIDE 1: RAMA -->
-            <div class="rounded-3xl bg-teal-50/40 border-2 border-brand-teal/25 p-4 sm:p-5 space-y-4">
-              <div class="flex items-center justify-between pb-3 border-b border-brand-teal/20">
-                <div class="flex items-center gap-2.5">
-                  <div class="w-9 h-9 rounded-xl bg-brand-teal text-white flex items-center justify-center font-extrabold text-sm shadow-xs">
-                    R
-                  </div>
-                  <div>
-                    <h3 class="font-editorial text-xl font-bold text-brand-dark">Starter Pack: Rama (Aku)</h3>
-                    <p class="text-[11px] text-stone-500">Kesiapan calon suami sebelum akad</p>
-                  </div>
-                </div>
-                <span id="sp-rama-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-brand-teal text-white">0 / 22</span>
-              </div>
-              <div id="starter-pack-rama" class="space-y-4">
-                <!-- Populated dynamically via JS -->
-              </div>
-            </div>
-
-            <!-- SIDE 2: PASANGAN -->
-            <div class="rounded-3xl bg-brand-peach/35 border-2 border-brand-terracotta/25 p-4 sm:p-5 space-y-4">
-              <div class="flex items-center justify-between pb-3 border-b border-brand-terracotta/20">
-                <div class="flex items-center gap-2.5">
-                  <div class="w-9 h-9 rounded-xl bg-brand-terracotta text-white flex items-center justify-center font-extrabold text-sm shadow-xs">
-                    P
-                  </div>
-                  <div>
-                    <h3 class="font-editorial text-xl font-bold text-brand-dark">Starter Pack: Pasangan</h3>
-                    <p class="text-[11px] text-stone-500">Kesiapan calon istri sebelum akad</p>
-                  </div>
-                </div>
-                <span id="sp-pasangan-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-brand-terracotta text-white">0 / 22</span>
-              </div>
-              <div id="starter-pack-pasangan" class="space-y-4">
-                <!-- Populated dynamically via JS -->
-              </div>
-            </div>
-          </div>
+          <div id="sprint-checklist-container" class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
       </div>
 
@@ -1053,114 +1118,105 @@
   <!-- Application Logic -->
   <script>
     // =========================================================================
-    // 1. INITIAL STATE (Flexible Pos 100-150 Jt & Monthly Checkpoints)
+    // 1. CLEAN PROFESSIONAL STATE (NO PERSONAL DUMMY DATA)
     // =========================================================================
     const GATE_MIN_TARGET = 100000000; // Rp 100.000.000
     const GATE_MAX_TARGET = 150000000; // Rp 150.000.000
     const POS_COLORS = ['#6E2B36', '#C86D51', '#0F4C5C', '#2A6F5E', '#8B5CF6', '#D97706'];
+    const STORAGE_KEY = 'thewedding_co_clean_state_v1';
 
-    const defaultState = {
+    const STARTER_PACK_TEMPLATES = [
+      // 1. Ibadah
+      { category: 'ibadah', title: 'Shalat Jamaah / Awal Waktu', target: '5x/hari' },
+      { category: 'ibadah', title: 'Shalat Dhuha', target: '3x/pekan' },
+      { category: 'ibadah', title: 'Tilawah Al-Qur\'an', target: '2 lembar/hari' },
+      { category: 'ibadah', title: 'Puasa Sunnah', target: '3x/bulan' },
+      // 2. Keilmuan Agama
+      { category: 'agama', title: 'Ikut kajian Persiapan Pernikahan', target: 'Selesai' },
+      { category: 'agama', title: 'Baca buku Fiqh Munakahat', target: 'Khatam' },
+      { category: 'agama', title: 'Baca buku Bahagianya Merayakan Cinta', target: 'Khatam' },
+      { category: 'agama', title: 'Baca buku & kajian Mahkota Pengantin', target: 'Khatam' },
+      { category: 'agama', title: 'Baca buku Prophetic Parenting', target: 'Khatam' },
+      // 3. Keilmuan Dunia
+      { category: 'dunia', title: 'Seminar Financial Planning Keluarga', target: '1x' },
+      { category: 'dunia', title: 'Seminar Management Emosi & Konflik', target: '1x' },
+      { category: 'dunia', title: 'Kemandirian Urusan Rumah Tangga', target: 'Mandiri' },
+      // 4. Keuangan
+      { category: 'keuangan', title: 'Target Tabungan Nikah (Sesuai Pos)', target: 'Sesuai Gate' },
+      { category: 'keuangan', title: 'Persiapan Mahar & Seserahan', target: 'Tercapai' },
+      { category: 'keuangan', title: 'Tabungan Post-Nikah (After Nikah)', target: 'Sesuai Pos' },
+      // 5. Kesehatan Fisik
+      { category: 'fisik', title: 'Olahraga Kardio / Jogging', target: '2x/pekan' },
+      { category: 'fisik', title: 'Medical Check-Up Pra-Nikah', target: 'Selesai' }
+    ];
+
+    function buildStarterPackFromTemplates(groomName, brideName) {
+      const items = [];
+      STARTER_PACK_TEMPLATES.forEach((tpl, idx) => {
+        items.push({
+          id: `rama-tpl-${idx}-${Date.now()}`,
+          owner: 'rama',
+          category: tpl.category,
+          title: tpl.title,
+          target: tpl.target,
+          done: false
+        });
+        items.push({
+          id: `pasangan-tpl-${idx}-${Date.now()}`,
+          owner: 'pasangan',
+          category: tpl.category,
+          title: tpl.title,
+          target: tpl.target,
+          done: false
+        });
+      });
+      return items;
+    }
+
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    const cleanDefaultState = {
       activeTab: 'gate',
+      profile: {
+        groomName: 'Calon Pria',
+        brideName: 'Calon Wanita',
+        startDate: todayStr,
+        baselineIncome: 10000000
+      },
       budgetPos: [
         { id: 'pesta', name: 'Biaya Pesta', amount: 75000000, subItems: ['Venue, Katering & Dekorasi', 'MUA, Busana & Dokumentasi', 'Mahar, KUA & Seserahan'] },
         { id: 'rumah', name: 'Sewa Rumah', amount: 30000000, subItems: ['Kontrak Rumah Tahun 1', 'Deposit & Biaya Pindahan', 'Perabot Esensial Awal'] },
-        { id: 'kendaraan', name: 'Kendaraan', amount: 25000000, subItems: ['Unit Motor Cash / DP Mobil', 'Balik Nama, Pajak & Helm', 'Guardrail Cicilan Ringan'] },
-        { id: 'afternikah', name: 'Biaya After Nikah', amount: 20000000, subItems: ['Napas Kas 2–3 Bulan Awal Nikah', 'Tagihan Listrik, Air & Internet', 'Pengganti Buffer Dana Darurat'] }
+        { id: 'kendaraan', name: 'Kendaraan', amount: 25000000, subItems: ['Unit Kendaraan Operasional', 'Administrasi & Perlengkapan'] },
+        { id: 'afternikah', name: 'Biaya After Nikah', amount: 20000000, subItems: ['Napas Kas 2–3 Bulan Awal Nikah', 'Tagihan Bulanan & Buffer Darurat'] }
       ],
-      checkpoints: [
-        {
-          id: 'cp-0',
-          label: 'Created Date (Bulan 0)',
-          date: '2026-09-20',
-          fundSnapshot: 20000000,
-          status: 'on-track',
-          achievements: [
-            'Baseline perencanaan wedding 6–12 bulan resmi dibuat (Income Rp 10 Jt/bln)',
-            'Saldo awal terkumpul Rp 20.000.000 (kondisi awal belum memiliki dana darurat)',
-            'Menetapkan 4 pos utama: Biaya Pesta, Rumah, Kendaraan, dan Biaya After Nikah'
-          ]
-        },
-        {
-          id: 'cp-1',
-          label: 'Checkpoint Bulan ke-2 (2 Month Later)',
-          date: '2026-11-28',
-          fundSnapshot: 40000000,
-          status: 'on-track',
-          achievements: [
-            'Dana terkumpul di Rama mencapai Rp 40.000.000 (+Rp 20 Jt dalam 2 bulan)',
-            'Fondasi bertahan hidup bulanan tetap aman dari gaji Rp 10 Jt/bulan',
-            'Aktivasi strategi "Cari Uang Lagi" untuk akselerasi menuju target Gate Yes'
-          ]
-        }
-      ],
-      transactions: [
-        { id: 1, date: '2026-09-20', source: 'Saldo Awal & Setoran Bulan 1', note: 'Created date baseline', amount: 20000000, locked: true },
-        { id: 2, date: '2026-11-28', source: 'Checkpoint Bulan 2 (Rama)', note: 'Dana terkumpul di Rama 40 Juta', amount: 20000000, locked: true }
-      ],
+      checkpoints: [],
+      transactions: [],
       expenses: [],
-      partyVendors: [
-        { id: 'pv-1', category: 'Venue & Katering', name: 'Paket Gedung & Catering 250 Pax', estimate: 45000000, status: 'Belum Dibayar' },
-        { id: 'pv-2', category: 'MUA & Busana', name: 'Rias Pengantin, Orang Tua & Busana Akad/Resepsi', estimate: 12000000, status: 'Belum Dibayar' },
-        { id: 'pv-3', category: 'Dokumentasi', name: 'Foto & Video Cinematic + Album', estimate: 8000000, status: 'Belum Dibayar' },
-        { id: 'pv-4', category: 'Mahar & KUA', name: 'Mahar LM, Administrasi KUA & Seserahan', estimate: 10000000, status: 'Belum Dibayar' }
-      ],
+      partyVendors: [],
       partyPayments: [],
       checklist: [
-        { id: 's1-1', sprint: 'Sprint 1: Akselerasi Dana & Gate Validation (Target 3–6 Bln)', text: 'Audit posisi kas & validasi checkpoint Rp 40 Jt (28 Nov 2026)', done: true },
-        { id: 's1-2', sprint: 'Sprint 1: Akselerasi Dana & Gate Validation (Target 3–6 Bln)', text: 'Jaga Fondasi Bertahan Hidup dari gaji Rp 10 Jt/bln & kunci porsi Pos After Nikah', done: true },
-        { id: 's1-3', sprint: 'Sprint 1: Akselerasi Dana & Gate Validation (Target 3–6 Bln)', text: 'Eksekusi jalur "Cari Uang Lagi" untuk mencapai Gate Yes (Rp 100–150 Jt)', done: false },
+        { id: 's1-1', sprint: 'Sprint 1: Akselerasi Dana & Gate Validation (Target 3–6 Bln)', text: 'Tetapkan target pos anggaran & baseline income pasangan', done: false },
+        { id: 's1-2', sprint: 'Sprint 1: Akselerasi Dana & Gate Validation (Target 3–6 Bln)', text: 'Eksekusi strategi akumulasi dana hingga mencapai Gate Yes (Rp 100–150 Jt)', done: false },
         { id: 's2-1', sprint: 'Sprint 2: Vendor Lock & Eksekusi Pos Anggaran (Post-Gate)', text: 'Booking Venue, Katering & MUA sesuai pagu Pos Biaya Pesta', done: false },
-        { id: 's2-2', sprint: 'Sprint 2: Vendor Lock & Eksekusi Pos Anggaran (Post-Gate)', text: 'Kunci kontrak sewa rumah tahun pertama sesuai pagu Pos Sewa Rumah', done: false },
-        { id: 's2-3', sprint: 'Sprint 2: Vendor Lock & Eksekusi Pos Anggaran (Post-Gate)', text: 'Realisasi pembelian kendaraan operasional sesuai pagu Pos Kendaraan', done: false },
-        { id: 's3-1', sprint: 'Sprint 3: Administrasi Legal & Kesiapan Diri (Bulan 4–8 Prep)', text: 'Lengkapi surat pengantar N1–N4 & pendaftaran resmi KUA/Sipil', done: false },
-        { id: 's3-2', sprint: 'Sprint 3: Administrasi Legal & Kesiapan Diri (Bulan 4–8 Prep)', text: 'Selesaikan target Starter Pack Persiapan Diri (Ilmu, Ibadah & Keuangan)', done: false },
-        { id: 's4-1', sprint: 'Sprint 4: Final Readiness & Wedding Party in 12 Bulan', text: 'Serah terima kunci rumah & pastikan saldo Pos Biaya After Nikah utuh (H-2 Minggu)', done: false },
-        { id: 's4-2', sprint: 'Sprint 4: Final Readiness & Wedding Party in 12 Bulan', text: 'Pelaksanaan Wedding Party & transisi kehidupan rumah tangga dengan bekal After Nikah', done: false }
+        { id: 's2-2', sprint: 'Sprint 2: Vendor Lock & Eksekusi Pos Anggaran (Post-Gate)', text: 'Kunci kontrak hunian awal & kebutuhan pasca-nikah', done: false },
+        { id: 's3-1', sprint: 'Sprint 3: Administrasi Legal & Kesiapan Diri', text: 'Lengkapi surat pengantar N1–N4 & pendaftaran resmi KUA/Sipil', done: false },
+        { id: 's4-1', sprint: 'Sprint 4: Final Readiness & Wedding Party', text: 'Pastikan seluruh pelunasan vendor selesai & saldo After Nikah aman', done: false }
       ],
-      starterPack: [
-        // 1. Ibadah
-        { id: 'sp-ib-1', category: 'ibadah', title: 'Shalat Jamaah di Masjid', target: '3x/hari', done: false },
-        { id: 'sp-ib-2', category: 'ibadah', title: 'Shalat Dhuha', target: '3x/pekan', done: false },
-        { id: 'sp-ib-3', category: 'ibadah', title: 'Tilawah Al-Qur\'an', target: '2 lembar/hari', done: false },
-        { id: 'sp-ib-4', category: 'ibadah', title: 'Puasa Sunnah', target: '3x/bulan', done: false },
-        // 2. Keilmuan Agama
-        { id: 'sp-ag-1', category: 'agama', title: 'Ikut kajian kitab Riyadhus Shalihin', target: 'Rutin', done: false },
-        { id: 'sp-ag-2', category: 'agama', title: 'Ikut kajian Sirah Nabawiyah', target: 'Rutin', done: false },
-        { id: 'sp-ag-3', category: 'agama', title: 'Ikut kajian Persiapan Pernikahan', target: 'Selesai', done: false },
-        { id: 'sp-ag-4', category: 'agama', title: 'Baca buku Fiqh Munakahat', target: 'Khatam', done: false },
-        { id: 'sp-ag-5', category: 'agama', title: 'Baca buku Bahagianya Merayakan Cinta', target: 'Khatam', done: false },
-        { id: 'sp-ag-6', category: 'agama', title: 'Baca buku & menyelesaikan Kajian Mahkota Pengantin', target: 'Khatam', done: false },
-        { id: 'sp-ag-7', category: 'agama', title: 'Baca buku Kepribadian Seorang Muslim', target: 'Khatam', done: false },
-        { id: 'sp-ag-8', category: 'agama', title: 'Baca buku Prophetic Parenting', target: 'Khatam', done: false },
-        // 3. Keilmuan Dunia
-        { id: 'sp-dn-1', category: 'dunia', title: 'Ikut seminar Financial Planning Personal dan Keluarga', target: '1x', done: false },
-        { id: 'sp-dn-2', category: 'dunia', title: 'Ikut seminar Management Emosi/Konflik', target: '1x', done: false },
-        { id: 'sp-dn-3', category: 'dunia', title: 'Baca buku Family Constellation', target: 'Khatam', done: false },
-        { id: 'sp-dn-4', category: 'dunia', title: 'Belajar Memasak / Membersihkan Rumah / Mencuci', target: 'Mandiri', done: false },
-        // 4. Keuangan
-        { id: 'sp-ku-1', category: 'keuangan', title: 'Target Tabungan Nikah (Pos Pesta & Rumah)', target: 'Sesuai Gate', done: false },
-        { id: 'sp-ku-2', category: 'keuangan', title: 'Target Mahar', target: 'LM 5g', done: false },
-        { id: 'sp-ku-3', category: 'keuangan', title: 'Tabungan Post-Nikah (Pos Biaya After Nikah)', target: 'Rp 20 Juta', done: false },
-        // 5. Kesehatan Fisik
-        { id: 'sp-fs-1', category: 'fisik', title: 'Jogging', target: '1x/pekan', done: false },
-        { id: 'sp-fs-2', category: 'fisik', title: 'Olahraga Futsal / Badminton', target: '2x/pekan', done: false },
-        { id: 'sp-fs-3', category: 'fisik', title: 'Gym / Latihan Kekuatan', target: '3x/pekan', done: false }
-      ]
+      starterPack: buildStarterPackFromTemplates('Calon Pria', 'Calon Wanita')
     };
 
-    let state = JSON.parse(JSON.stringify(defaultState));
+    let state = JSON.parse(JSON.stringify(cleanDefaultState));
     let allocationChartInstance = null;
-
 
     // =========================================================================
     // 2. FORMATTING & TOAST HELPERS
     // =========================================================================
     function formatRupiah(num) {
-      return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+      return 'Rp ' + Math.round(num || 0).toLocaleString('id-ID');
     }
 
     function formatShortJuta(num) {
-      const jt = num / 1000000;
+      const jt = (num || 0) / 1000000;
       return 'Rp ' + (Number.isInteger(jt) ? jt : jt.toFixed(1).replace('.', ',')) + ' Jt';
     }
 
@@ -1185,14 +1241,107 @@
       }, 3500);
     }
 
+    function persistLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function clearAllLocalData() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      state = JSON.parse(JSON.stringify(cleanDefaultState));
+      lastSavedJSON = '';
+      syncAllUI();
+      showToast('Data Lokal Dibersihkan', 'Seluruh transaksi, checkpoint, dan data lama telah dihapus bersih.', 'info');
+    }
+
     // =========================================================================
-    // 3. COMPUTED VALUES (DYNAMIC TARGET FROM FLEXIBLE POS)
+    // 3. PROFILE & COUPLE NAMES SETTINGS MODAL
+    // =========================================================================
+    function openSettingsModal() {
+      const modal = document.getElementById('settings-modal');
+      document.getElementById('set-groom-name').value = state.profile.groomName || '';
+      document.getElementById('set-bride-name').value = state.profile.brideName || '';
+      document.getElementById('set-start-date').value = state.profile.startDate || todayStr;
+      document.getElementById('set-baseline-income').value = state.profile.baselineIncome || 10000000;
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function saveProfileSettings(e) {
+      e.preventDefault();
+      const groomName = document.getElementById('set-groom-name').value.trim() || 'Calon Pria';
+      const brideName = document.getElementById('set-bride-name').value.trim() || 'Calon Wanita';
+      const startDate = document.getElementById('set-start-date').value || todayStr;
+      const baselineIncome = Math.max(0, Number(document.getElementById('set-baseline-income').value) || 0);
+
+      state.profile = {
+        groomName,
+        brideName,
+        startDate,
+        baselineIncome
+      };
+
+      closeSettingsModal();
+      syncAllUI();
+      showToast('Pengaturan Disimpan', `Profil diperbarui untuk ${groomName} & ${brideName}.`);
+    }
+
+    function syncProfileLabels() {
+      const groom = state.profile?.groomName || 'Calon Pria';
+      const bride = state.profile?.brideName || 'Calon Wanita';
+      const startDate = state.profile?.startDate || todayStr;
+      const income = Number(state.profile?.baselineIncome ?? 10000000);
+      const coupleTitle = `${groom} & ${bride}`;
+
+      document.getElementById('sidebar-couple-names').textContent = coupleTitle;
+      document.getElementById('mobile-couple-names').textContent = coupleTitle;
+      document.getElementById('sidebar-start-date').textContent = `Mulai: ${startDate}`;
+      document.getElementById('flow-start-date').textContent = startDate;
+      document.getElementById('flow-baseline-income').textContent = `${formatRupiah(income)} / bulan`;
+      document.getElementById('guardrail-income-badge').textContent = `INCOME ${formatShortJuta(income).toUpperCase()}/BLN`;
+      document.getElementById('kpi-collected-label').textContent = `Dana Terkumpul (${coupleTitle})`;
+
+      // Update Starter Pack Labels & Select Options
+      const spOwnerSelect = document.getElementById('sp-new-owner');
+      if (spOwnerSelect) {
+        spOwnerSelect.options[0].textContent = `Untuk: ${groom}`;
+        spOwnerSelect.options[1].textContent = `Untuk: ${bride}`;
+      }
+      document.getElementById('sp-groom-stat-label').textContent = groom;
+      document.getElementById('sp-bride-stat-label').textContent = bride;
+      document.getElementById('sp-groom-heading').textContent = `Starter Pack: ${groom}`;
+      document.getElementById('sp-bride-heading').textContent = `Starter Pack: ${bride}`;
+      document.getElementById('sp-groom-avatar').textContent = groom.charAt(0).toUpperCase();
+      document.getElementById('sp-bride-avatar').textContent = bride.charAt(0).toUpperCase();
+
+      // Update Simulator Slider Max according to Baseline Income
+      const baseSlider = document.getElementById('sim-base-save');
+      if (baseSlider) {
+        const maxSave = Math.max(1000000, income);
+        baseSlider.max = maxSave;
+        if (Number(baseSlider.value) > maxSave) {
+          baseSlider.value = Math.floor(maxSave / 2);
+        }
+        document.getElementById('sim-income-title').textContent = `Tabung dari Gaji (${formatShortJuta(income)})`;
+      }
+    }
+
+    // =========================================================================
+    // 4. COMPUTED VALUES (DYNAMIC TARGET FROM FLEXIBLE POS)
     // =========================================================================
     function getRawPosTotal() {
       return state.budgetPos.reduce((sum, p) => sum + Number(p.amount || 0), 0);
     }
 
-    // Effective Gate Target stays anchored within 100 Jt - 150 Jt
     function getEffectiveGateTarget() {
       const raw = getRawPosTotal();
       if (raw < GATE_MIN_TARGET) return GATE_MIN_TARGET;
@@ -1209,7 +1358,7 @@
     }
 
     // =========================================================================
-    // 4. FLEXIBLE POS EDITOR LOGIC
+    // 5. FLEXIBLE POS EDITOR LOGIC
     // =========================================================================
     function updatePosName(id, newName) {
       const pos = state.budgetPos.find(p => p.id === id);
@@ -1273,21 +1422,21 @@
         state.budgetPos = [
           { id: 'pesta', name: 'Biaya Pesta', amount: 50000000, subItems: ['Intimate Venue & Katering', 'Dekorasi, MUA & Foto', 'Mahar & KUA'] },
           { id: 'rumah', name: 'Sewa Rumah', amount: 20000000, subItems: ['Kontrak Rumah 1 Tahun', 'Perabot Esensial'] },
-          { id: 'kendaraan', name: 'Kendaraan', amount: 15000000, subItems: ['Motor Operasional Cash / Bekas', 'Pajak & Perlengkapan'] },
-          { id: 'afternikah', name: 'Biaya After Nikah', amount: 15000000, subItems: ['Biaya Hidup Awal Nikah', 'Pengganti Buffer Dana Darurat'] }
+          { id: 'kendaraan', name: 'Kendaraan', amount: 15000000, subItems: ['Motor Operasional', 'Pajak & Perlengkapan'] },
+          { id: 'afternikah', name: 'Biaya After Nikah', amount: 15000000, subItems: ['Biaya Hidup Awal Nikah', 'Buffer Dana Darurat'] }
         ];
       } else if (targetTotal === 125000000) {
         state.budgetPos = [
           { id: 'pesta', name: 'Biaya Pesta', amount: 65000000, subItems: ['Venue & Katering', 'Dekorasi, MUA & Foto', 'Mahar & Seserahan'] },
           { id: 'rumah', name: 'Sewa Rumah', amount: 25000000, subItems: ['Kontrak Rumah 1 Tahun', 'Perabot & Pindahan'] },
-          { id: 'kendaraan', name: 'Kendaraan', amount: 20000000, subItems: ['Motor Cash / DP Mobil', 'Administrasi Kendaraan'] },
-          { id: 'afternikah', name: 'Biaya After Nikah', amount: 15000000, subItems: ['Napas Kas Pasca-Nikah', 'Pengganti Buffer Dana Darurat'] }
+          { id: 'kendaraan', name: 'Kendaraan', amount: 20000000, subItems: ['Kendaraan Operasional', 'Administrasi Kendaraan'] },
+          { id: 'afternikah', name: 'Biaya After Nikah', amount: 15000000, subItems: ['Napas Kas Pasca-Nikah', 'Buffer Dana Darurat'] }
         ];
       } else {
-        state.budgetPos = JSON.parse(JSON.stringify(defaultState.budgetPos));
+        state.budgetPos = JSON.parse(JSON.stringify(cleanDefaultState.budgetPos));
       }
       syncAllUI();
-      showToast(`Preset ${formatShortJuta(targetTotal)} Diterapkan`, 'Komposisi 4 pos disesuaikan dengan target gate baru.');
+      showToast(`Preset ${formatShortJuta(targetTotal)} Diterapkan`, 'Komposisi pos disesuaikan dengan target gate baru.');
     }
 
     function renderFlexiblePosEditor() {
@@ -1337,7 +1486,6 @@
         `;
       }).join('');
 
-      // Validation Banner for 100 - 150 Juta Gate Rule
       const banner = document.getElementById('pos-validation-banner');
       const titleEl = document.getElementById('pos-validation-title');
       const descEl = document.getElementById('pos-validation-desc');
@@ -1369,15 +1517,13 @@
         badgeEl.textContent = 'MAX GATE: 150 JT';
       }
 
-      // Update Flowchart Stage 1 Pos Summary
       document.getElementById('flow-target-total').textContent = formatRupiah(effectiveTarget);
-      document.getElementById('flow-yes-title').textContent = `Tercapai Goal Rama (≥ ${formatShortJuta(effectiveTarget)})`;
+      document.getElementById('flow-yes-title').textContent = `Tercapai Goal (≥ ${formatShortJuta(effectiveTarget)})`;
       document.getElementById('flow-pos-list').innerHTML = state.budgetPos.map(pos => {
         const pct = rawTotal > 0 ? Math.round((pos.amount / rawTotal) * 100) : 0;
         return `<li class="flex justify-between"><span>• ${pos.name} (${pct}%)</span><span class="font-semibold">${formatShortJuta(pos.amount)}</span></li>`;
       }).join('');
 
-      // Update Chart & Legend
       updateAllocationChart();
     }
 
@@ -1408,7 +1554,7 @@
     }
 
     // =========================================================================
-    // 5. MONTHLY CHECKPOINT TRACKER (ADD & LIST)
+    // 6. MONTHLY CHECKPOINT TRACKER (ADD & LIST)
     // =========================================================================
     function fillCurrentFundToCp() {
       document.getElementById('cp-fund').value = getCollectedTotal();
@@ -1422,7 +1568,6 @@
       const rawAchievements = document.getElementById('cp-achievements').value;
       const status = document.getElementById('cp-status').value;
 
-      // Parse achievements by newline or comma
       const achievements = rawAchievements
         .split(/\n|;/)
         .map(line => line.replace(/^[-•*]\s*/, '').trim())
@@ -1458,12 +1603,8 @@
       const countBadge = document.getElementById('cp-count-badge');
       countBadge.textContent = `${state.checkpoints.length} Checkpoint`;
 
-      if (state.checkpoints.length > 0) {
-        document.getElementById('sidebar-latest-cp').textContent = `Cek: ${state.checkpoints[0].date}`;
-      }
-
       if (state.checkpoints.length === 0) {
-        container.innerHTML = `<p class="text-xs text-stone-400 italic py-6 text-center">Belum ada catatan checkpoint bulanan. Tambahkan melalui form di samping.</p>`;
+        container.innerHTML = `<p class="text-xs text-stone-400 italic py-8 text-center">Belum ada catatan checkpoint bulanan. Tambahkan evaluasi pertama Anda melalui form di samping.</p>`;
         return;
       }
 
@@ -1517,9 +1658,11 @@
     }
 
     // =========================================================================
-    // 6. GLOBAL UI SYNCHRONIZATION
+    // 7. GLOBAL UI SYNCHRONIZATION
     // =========================================================================
     function syncAllUI() {
+      syncProfileLabels();
+
       const collected = getCollectedTotal();
       const targetGate = getEffectiveGateTarget();
       const gap = Math.max(0, targetGate - collected);
@@ -1532,56 +1675,50 @@
       document.getElementById('kpi-target-short').textContent = formatShortJuta(targetGate);
       document.getElementById('kpi-progress-bar').style.width = `${pct}%`;
       document.getElementById('kpi-gap').textContent = formatRupiah(gap);
+      document.getElementById('kpi-survival-target').textContent = formatShortJuta(targetGate);
       document.getElementById('flow-checkpoint-val').textContent = formatRupiah(collected);
       document.getElementById('ledger-total-badge').textContent = formatRupiah(collected);
+      document.getElementById('sim-baseline-tag').textContent = `Baseline Saldo: ${formatRupiah(collected)}`;
 
       if (achieved) {
         document.getElementById('kpi-velocity-note').innerHTML = `<span class="text-emerald-700 font-bold">Target Gate ${formatShortJuta(targetGate)} Terpenuhi!</span> Siap eksekusi fase persiapan.`;
         document.getElementById('sidebar-gate-badge').textContent = 'GATE: YES';
-        document.getElementById('sidebar-gate-badge').className = 'px-2.5 py-1 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800';
+        document.getElementById('sidebar-gate-badge').className = 'px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800';
 
-        // Gate KPI Card
         document.getElementById('kpi-gate-card').className = 'bg-gradient-to-br from-emerald-800 to-emerald-950 text-white rounded-2xl p-5 shadow-md';
         document.getElementById('kpi-gate-pill').textContent = 'TERCAPAI (100%)';
         document.getElementById('kpi-gate-pill').className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-400 text-emerald-950';
         document.getElementById('kpi-gate-title').textContent = 'Jalur: Yes (Unlocked)';
         document.getElementById('kpi-gate-desc').innerHTML = 'Wedding Preparation aktif selama <strong>6–12 Bulan</strong> menuju Wedding Party.';
 
-        // Nav Prep Badge
         document.getElementById('nav-prep-lock').innerHTML = `<i data-lucide="unlock" class="w-2.5 h-2.5"></i> Open`;
         document.getElementById('nav-prep-lock').className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 flex items-center gap-1';
 
-        // Sim Buttons
-        document.getElementById('btn-sim-sidebar').innerHTML = `<i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i><span>Kembali ke Mode Checkpoint</span>`;
-        document.getElementById('btn-sim-mobile').textContent = 'Reset 40 Jt';
+        document.getElementById('btn-sim-sidebar').innerHTML = `<i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i><span>Kembali ke Saldo Awal</span>`;
+        document.getElementById('btn-sim-mobile').textContent = 'Reset Sim';
 
-        // Prep Banners
         document.getElementById('prep-locked-banner').classList.add('hidden');
         document.getElementById('prep-unlocked-banner').classList.remove('hidden');
 
         setGateMode('yes', false);
       } else {
-        const neededPerMonth = gap / 4; // 4 months left in 6-month window
-        document.getElementById('kpi-velocity-note').innerHTML = `Pace saat ini: <strong class="text-brand-teal">Rp 20 Jt/bln</strong> • Butuh <strong class="text-brand-terracotta">${formatShortJuta(neededPerMonth)}/bln</strong> (4 bln sisa)`;
+        const neededPerMonth6 = gap / 6;
+        document.getElementById('kpi-velocity-note').innerHTML = `Target 6 bln: <strong class="text-brand-terracotta">${formatShortJuta(neededPerMonth6)}/bln</strong> • Terkumpul: <strong class="text-brand-teal">${formatShortJuta(collected)}</strong>`;
         document.getElementById('sidebar-gate-badge').textContent = `GATE: ${pct.toFixed(1)}%`;
-        document.getElementById('sidebar-gate-badge').className = 'px-2.5 py-1 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800';
+        document.getElementById('sidebar-gate-badge').className = 'px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800';
 
-        // Gate KPI Card
         document.getElementById('kpi-gate-card').className = 'bg-gradient-to-br from-brand-teal to-[#09323D] text-white rounded-2xl p-5 shadow-md';
         document.getElementById('kpi-gate-pill').textContent = 'EVALUASI 3–6 BLN';
         document.getElementById('kpi-gate-pill').className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-stone-900';
         document.getElementById('kpi-gate-title').textContent = 'Jalur: Akumulasi / No';
         document.getElementById('kpi-gate-desc').innerHTML = `Wedding Prep terkunci hingga target gate (<strong>${formatShortJuta(targetGate)}</strong>) tercapai.`;
 
-        // Nav Prep Badge
         document.getElementById('nav-prep-lock').innerHTML = `<i data-lucide="lock" class="w-2.5 h-2.5"></i> Gated`;
         document.getElementById('nav-prep-lock').className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 flex items-center gap-1';
 
-        // Sim Buttons
         document.getElementById('btn-sim-sidebar').innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>Simulasi Gate Tercapai (${formatShortJuta(targetGate)})</span>`;
         document.getElementById('btn-sim-mobile').textContent = `Simulasi ${formatShortJuta(targetGate)}`;
 
-        // Prep Banners
         document.getElementById('banner-gap-val').textContent = Math.round(gap).toLocaleString('id-ID');
         document.getElementById('prep-locked-banner').classList.remove('hidden');
         document.getElementById('prep-unlocked-banner').classList.add('hidden');
@@ -1597,11 +1734,12 @@
       renderChecklist();
       renderStarterPack();
       updateSimulator();
+      persistLocalState();
       lucide.createIcons();
     }
 
     // =========================================================================
-    // 7. FLOWCHART MODE VISUALIZER & SIMULATOR
+    // 8. FLOWCHART MODE VISUALIZER & SIMULATOR
     // =========================================================================
     function setGateMode(mode, notify = true) {
       const nodeYes = document.getElementById('flow-node-yes');
@@ -1636,10 +1774,11 @@
     }
 
     function updateSimulator() {
+      const income = Number(state.profile?.baselineIncome ?? 10000000);
       const baseSave = Number(document.getElementById('sim-base-save').value);
       const extraSave = Number(document.getElementById('sim-extra-save').value);
-      const livingCost = 10000000 - baseSave;
-      const totalPace = baseSave + extraSave;
+      const livingCost = Math.max(0, income - baseSave);
+      const totalPace = Math.max(100000, baseSave + extraSave);
       const targetGate = getEffectiveGateTarget();
 
       document.getElementById('sim-base-save-label').textContent = `${formatShortJuta(baseSave)}/bln`;
@@ -1649,62 +1788,55 @@
       document.getElementById('sim-total-pace').textContent = `${formatRupiah(totalPace)} / bln`;
 
       const gap = Math.max(0, targetGate - getCollectedTotal());
+      const now = new Date();
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
       if (gap === 0) {
+        const partyDate = new Date(now.getFullYear(), now.getMonth() + 12, 1);
         document.getElementById('sim-eta-date').textContent = 'Sudah Tercapai Sekarang!';
         document.getElementById('sim-eta-advice').textContent = `Gate ${formatShortJuta(targetGate)} sudah lulus. Wedding Party siap digelar dalam 12 bulan.`;
-        document.getElementById('sim-party-date').textContent = 'Nov 2027';
+        document.getElementById('sim-party-date').textContent = `${monthNames[partyDate.getMonth()]} ${partyDate.getFullYear()}`;
         return;
       }
 
       const monthsNeeded = Math.ceil(gap / totalPace);
-      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-      
-      const gateTotalMonths = 10 + monthsNeeded;
-      const gateYear = 2026 + Math.floor(gateTotalMonths / 12);
-      const gateMonth = monthNames[gateTotalMonths % 12];
+      const gateDate = new Date(now.getFullYear(), now.getMonth() + monthsNeeded, 1);
+      const partyDate = new Date(now.getFullYear(), now.getMonth() + monthsNeeded + 12, 1);
 
-      const partyTotalMonths = gateTotalMonths + 12;
-      const partyYear = 2026 + Math.floor(partyTotalMonths / 12);
-      const partyMonth = monthNames[partyTotalMonths % 12];
+      document.getElementById('sim-eta-date').textContent = `${monthNames[gateDate.getMonth()]} ${gateDate.getFullYear()} (${monthsNeeded} Bulan lagi)`;
+      document.getElementById('sim-party-date').textContent = `${monthNames[partyDate.getMonth()]} ${partyDate.getFullYear()}`;
 
-      document.getElementById('sim-eta-date').textContent = `${gateMonth} ${gateYear} (${monthsNeeded} Bulan lagi)`;
-      document.getElementById('sim-party-date').textContent = `${partyMonth} ${partyYear}`;
-
-      if (monthsNeeded <= 4) {
-        document.getElementById('sim-eta-advice').textContent = `On-track! Target ${formatShortJuta(targetGate)} lulus di dalam jendela 3–6 bulan (Mar 2027).`;
+      if (monthsNeeded <= 6) {
+        document.getElementById('sim-eta-advice').textContent = `On-track! Target ${formatShortJuta(targetGate)} lulus di dalam jendela 3–6 bulan.`;
       } else {
-        const diff = Math.ceil((gap / 4) - totalPace);
-        document.getElementById('sim-eta-advice').textContent = `Perlu +${formatShortJuta(diff)}/bln dari jalur "Cari Uang Lagi" untuk lulus di Maret 2027.`;
+        const diff = Math.ceil((gap / 6) - totalPace);
+        document.getElementById('sim-eta-advice').textContent = `Perlu +${formatShortJuta(diff)}/bln dari jalur "Cari Uang Lagi" untuk lulus dalam 6 bulan.`;
       }
     }
 
     function toggleSimulateAchieved() {
       if (isGoalAchieved()) {
-        resetPrototype();
+        state.transactions = state.transactions.filter(tx => !tx.isSimulation);
+        syncAllUI();
+        showToast('Simulasi Dibatalkan', 'Kembali ke posisi kas aktual Anda.', 'info');
       } else {
         const targetGate = getEffectiveGateTarget();
         const gap = targetGate - getCollectedTotal();
         state.transactions.push({
           id: Date.now(),
-          date: '2027-03-28',
+          date: new Date().toISOString().split('T')[0],
           source: `Simulasi Gate Tercapai (${formatShortJuta(targetGate)})`,
-          note: 'Pelunasan target gate untuk membuka Wedding Preparation',
+          note: 'Simulasi pelunasan target gate untuk membuka Wedding Preparation',
           amount: gap,
-          locked: false
+          isSimulation: true
         });
         syncAllUI();
         showToast(`Gate ${formatShortJuta(targetGate)} Tercapai!`, 'Fase Wedding Preparation (6–12 Bulan) kini terbuka penuh.');
       }
     }
 
-    function resetPrototype() {
-      state = JSON.parse(JSON.stringify(defaultState));
-      syncAllUI();
-      showToast('Data Direset', 'Kembali ke kondisi Checkpoint 28 Nov 2026 (Dana Rp 40.000.000).', 'info');
-    }
-
     // =========================================================================
-    // 8. TAB NAVIGATION CONTROLLER
+    // 9. TAB NAVIGATION CONTROLLER
     // =========================================================================
     function switchTab(tabKey) {
       state.activeTab = tabKey;
@@ -1720,7 +1852,6 @@
           }
         }
 
-        // Desktop Sidebar Active Styling
         const deskBtn = document.getElementById(`nav-${t}`);
         if (deskBtn) {
           if (t === tabKey) {
@@ -1730,7 +1861,6 @@
           }
         }
 
-        // Mobile Bottom Nav Active Styling
         const mobBtn = document.getElementById(`mob-nav-${t}`);
         if (mobBtn) {
           if (t === tabKey) {
@@ -1741,11 +1871,12 @@
         }
       });
 
+      persistLocalState();
       lucide.createIcons();
     }
 
     // =========================================================================
-    // 9. SAVINGS LEDGER & CASHFLOW HANDLERS
+    // 10. SAVINGS LEDGER & CASHFLOW HANDLERS
     // =========================================================================
     function setQuickAmount(val) {
       const input = document.getElementById('tx-amount');
@@ -1772,14 +1903,13 @@
         date,
         source,
         note,
-        amount,
-        locked: false
+        amount
       });
 
       document.getElementById('tx-amount').value = '';
       document.getElementById('tx-note').value = '';
       syncAllUI();
-      showToast('Setoran Berhasil Dicatat', `+${formatRupiah(amount)} ditambahkan ke Goal Rama.`);
+      showToast('Setoran Berhasil Dicatat', `+${formatRupiah(amount)} ditambahkan ke Kas Goal.`);
     }
 
     function deleteTransaction(id) {
@@ -1792,6 +1922,17 @@
       const tbody = document.getElementById('savings-ledger-body');
       if (!tbody) return;
 
+      if (state.transactions.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-8 text-center text-xs text-stone-400 italic">
+              Belum ada catatan setoran dana. Mulailah mencatat tabungan pertama Anda melalui form di samping.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
       tbody.innerHTML = state.transactions.map(tx => `
         <tr class="hover:bg-brand-cream/40 transition">
           <td class="py-3 px-2 text-xs font-semibold text-stone-500 whitespace-nowrap">${tx.date}</td>
@@ -1801,17 +1942,16 @@
           </td>
           <td class="py-3 px-2 text-right font-extrabold text-xs text-emerald-700 whitespace-nowrap">+${formatRupiah(tx.amount)}</td>
           <td class="py-3 px-2 text-center">
-            ${tx.locked
-              ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-stone-100 text-stone-400">Baseline</span>`
-              : `<button type="button" onclick="deleteTransaction(${tx.id})" class="p-1 text-stone-400 hover:text-rose-600 transition" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`
-            }
+            <button type="button" onclick="deleteTransaction(${tx.id})" class="p-1 text-stone-400 hover:text-rose-600 transition" title="Hapus">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
           </td>
         </tr>
       `).join('');
     }
 
     // =========================================================================
-    // 10. WEDDING PREPARATION (POS REALIZATION & 4-SPRINT CHECKLIST)
+    // 11. WEDDING PREPARATION (POS REALIZATION & CHECKLIST)
     // =========================================================================
     function addExpenseRecord(e) {
       e.preventDefault();
@@ -1910,7 +2050,7 @@
     }
 
     // =========================================================================
-    // 10B. PENGGUNAAN ANGGARAN PESTA (DETAIL VENDOR, DP/LUNAS & REALISASI)
+    // 11B. PENGGUNAAN ANGGARAN PESTA (DETAIL VENDOR, DP/LUNAS & REALISASI)
     // =========================================================================
     function addPartyVendorItem(e) {
       e.preventDefault();
@@ -1931,6 +2071,7 @@
       document.getElementById('pv-category').value = '';
       document.getElementById('pv-name').value = '';
       document.getElementById('pv-estimate').value = '';
+      persistLocalState();
       renderPartyBudgetModule();
       lucide.createIcons();
       showToast('Vendor Pesta Ditambahkan', `${name} (${formatShortJuta(estimate)}) masuk ke rincian pesta.`);
@@ -1939,6 +2080,7 @@
     function deletePartyVendorItem(id) {
       state.partyVendors = state.partyVendors.filter(v => v.id !== id);
       state.partyPayments = state.partyPayments.filter(p => p.vendorId !== id);
+      persistLocalState();
       renderPartyBudgetModule();
       lucide.createIcons();
       showToast('Vendor Pesta Dihapus', 'Item vendor dan histori pembayarannya telah dihapus.', 'warning');
@@ -1973,6 +2115,7 @@
 
       document.getElementById('pp-note').value = '';
       document.getElementById('pp-amount').value = '';
+      persistLocalState();
       renderPartyBudgetModule();
       lucide.createIcons();
       showToast('Pembayaran Vendor Dicatat', `${note} (${formatShortJuta(amount)}) • Status: ${status}.`);
@@ -1997,13 +2140,16 @@
       }
 
       const prevSel = selectEl.value;
-      selectEl.innerHTML = state.partyVendors.map(v => `<option value="${v.id}">${v.name} (${v.category})</option>`).join('');
+      selectEl.innerHTML = state.partyVendors.length > 0
+        ? state.partyVendors.map(v => `<option value="${v.id}">${v.name} (${v.category})</option>`).join('')
+        : `<option value="">-- Tambah Vendor Terlebih Dahulu --</option>`;
+
       if (prevSel && state.partyVendors.some(v => v.id === prevSel)) {
         selectEl.value = prevSel;
       }
 
       if (state.partyVendors.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-stone-400 italic py-3 text-center">Belum ada rincian vendor pesta.</p>`;
+        listEl.innerHTML = `<p class="text-xs text-stone-400 italic py-4 text-center">Belum ada rincian vendor pesta. Tambahkan daftar vendor Anda melalui form di atas.</p>`;
         return;
       }
 
@@ -2060,6 +2206,7 @@
       const item = state.checklist.find(c => c.id === id);
       if (item) {
         item.done = !item.done;
+        persistLocalState();
         renderChecklist();
         lucide.createIcons();
       }
@@ -2082,6 +2229,7 @@
       });
 
       taskInput.value = '';
+      persistLocalState();
       renderChecklist();
       lucide.createIcons();
       showToast('Checklist Ditambahkan', `Item baru ditambahkan ke "${sprint}".`);
@@ -2089,6 +2237,7 @@
 
     function deleteChecklistItem(id) {
       state.checklist = state.checklist.filter(c => c.id !== id);
+      persistLocalState();
       renderChecklist();
       lucide.createIcons();
     }
@@ -2101,6 +2250,7 @@
           item.sprint = trimmed;
         }
       });
+      persistLocalState();
       renderChecklist();
       lucide.createIcons();
       showToast('Nama Tahap Diperbarui', `Tahap diubah menjadi "${trimmed}".`, 'info');
@@ -2108,6 +2258,7 @@
 
     function deleteRoadmapStage(stageName) {
       state.checklist = state.checklist.filter(item => item.sprint !== stageName);
+      persistLocalState();
       renderChecklist();
       lucide.createIcons();
       showToast('Tahap Dihapus', `Tahap "${stageName}" beserta isinya telah dihapus.`, 'warning');
@@ -2169,7 +2320,7 @@
     }
 
     // =========================================================================
-    // 11. STARTER PACK PERSIAPAN DIRI SEBELUM PERNIKAHAN
+    // 12. STARTER PACK PERSIAPAN DIRI SEBELUM PERNIKAHAN (DELETABLE & MODULAR)
     // =========================================================================
     const STARTER_PACK_CATEGORIES = [
       { key: 'ibadah', label: 'Ibadah', icon: 'moon-star', accent: 'text-emerald-800 bg-emerald-50 border-emerald-200' },
@@ -2179,36 +2330,11 @@
       { key: 'fisik', label: 'Kesehatan Fisik', icon: 'activity', accent: 'text-sky-900 bg-sky-50 border-sky-200' }
     ];
 
-    // Ensure starterPack items have owner ('rama' or 'pasangan')
-    function normalizeStarterPackOwners() {
-      const hasOwner = state.starterPack.some(sp => sp.owner);
-      if (!hasOwner) {
-        const baseTemplates = JSON.parse(JSON.stringify(state.starterPack));
-        const ramaItems = baseTemplates.map(item => ({
-          ...item,
-          id: 'rama-' + item.id,
-          owner: 'rama'
-        }));
-        const pasanganItems = baseTemplates.map(item => ({
-          ...item,
-          id: 'pasangan-' + item.id,
-          owner: 'pasangan',
-          title: item.id === 'sp-ib-1' ? 'Shalat Awal Waktu & Rawatib'
-               : item.id === 'sp-ku-1' ? 'Target Tabungan Bersama / Pribadi'
-               : item.id === 'sp-ku-2' ? 'Persiapan Kebutuhan Pribadi & Seserahan'
-               : item.title,
-          target: item.id === 'sp-ib-1' ? '5x/hari'
-                : item.id === 'sp-ku-2' ? 'Siap'
-                : item.target
-        }));
-        state.starterPack = [...ramaItems, ...pasanganItems];
-      }
-    }
-
     function toggleStarterPackItem(id) {
       const item = state.starterPack.find(sp => sp.id === id);
       if (item) {
         item.done = !item.done;
+        persistLocalState();
         renderStarterPack();
         lucide.createIcons();
       }
@@ -2234,16 +2360,52 @@
 
       document.getElementById('sp-new-title').value = '';
       document.getElementById('sp-new-target').value = '';
+      persistLocalState();
       renderStarterPack();
       lucide.createIcons();
-      const ownerName = owner === 'rama' ? 'Rama' : 'Pasangan';
+      const ownerName = owner === 'rama' ? (state.profile.groomName || 'Calon Pria') : (state.profile.brideName || 'Calon Wanita');
       showToast(`Starter Pack ${ownerName} Ditambahkan`, `"${title}" berhasil ditambahkan.`);
     }
 
     function deleteStarterPackItem(id) {
       state.starterPack = state.starterPack.filter(sp => sp.id !== id);
+      persistLocalState();
       renderStarterPack();
       lucide.createIcons();
+      showToast('Item Dihapus', 'Item starter pack telah dihapus.', 'info');
+    }
+
+    function deleteStarterPackCategory(ownerKey, catKey) {
+      state.starterPack = state.starterPack.filter(sp => !(sp.owner === ownerKey && sp.category === catKey));
+      persistLocalState();
+      renderStarterPack();
+      lucide.createIcons();
+      showToast('Kategori Dibersihkan', 'Seluruh item pada kategori tersebut telah dihapus.', 'warning');
+    }
+
+    function clearOwnerStarterPack(ownerKey) {
+      state.starterPack = state.starterPack.filter(sp => sp.owner !== ownerKey);
+      persistLocalState();
+      renderStarterPack();
+      lucide.createIcons();
+      const label = ownerKey === 'rama' ? (state.profile.groomName || 'Calon Pria') : (state.profile.brideName || 'Calon Wanita');
+      showToast(`Starter Pack ${label} Dihapus`, 'Daftar starter pack pada sisi ini telah dikosongkan.', 'warning');
+    }
+
+    function clearAllStarterPack() {
+      state.starterPack = [];
+      persistLocalState();
+      renderStarterPack();
+      lucide.createIcons();
+      showToast('Starter Pack Dikosongkan', 'Seluruh item starter pack telah dihapus.', 'warning');
+    }
+
+    function restoreStarterPackTemplates() {
+      state.starterPack = buildStarterPackFromTemplates(state.profile.groomName, state.profile.brideName);
+      persistLocalState();
+      renderStarterPack();
+      lucide.createIcons();
+      showToast('Template Dimuat', 'Rekomendasi starter pack untuk kedua calon pengantin telah dimuat.');
     }
 
     function renderStarterPackColumn(ownerKey, containerId) {
@@ -2251,6 +2413,16 @@
       if (!container) return;
 
       const ownerItems = state.starterPack.filter(sp => sp.owner === ownerKey);
+
+      if (ownerItems.length === 0) {
+        container.innerHTML = `
+          <div class="p-6 rounded-2xl bg-white/80 border border-dashed border-stone-300 text-center">
+            <p class="text-xs text-stone-500 font-medium">Daftar Starter Pack kosong.</p>
+            <p class="text-[11px] text-stone-400 mt-1">Gunakan form di atas untuk menambah target kustom atau klik "Muat Template Rekomendasi".</p>
+          </div>
+        `;
+        return;
+      }
 
       container.innerHTML = STARTER_PACK_CATEGORIES.map(cat => {
         const items = ownerItems.filter(sp => sp.category === cat.key);
@@ -2265,14 +2437,21 @@
                 </span>
                 <h4 class="font-bold text-xs uppercase tracking-wider text-brand-dark">${cat.label}</h4>
               </div>
-              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-brand-cream border border-stone-200 text-stone-600">
-                ${catDone}/${items.length}
-              </span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-brand-cream border border-stone-200 text-stone-600">
+                  ${catDone}/${items.length}
+                </span>
+                ${items.length > 0 ? `
+                  <button type="button" onclick="deleteStarterPackCategory('${ownerKey}', '${cat.key}')" class="p-1 text-stone-300 hover:text-rose-600 transition" title="Hapus semua item di kategori ${cat.label}">
+                    <i data-lucide="trash-2" class="w-3 h-3"></i>
+                  </button>
+                ` : ''}
+              </div>
             </div>
 
             <div class="space-y-1.5">
               ${items.length === 0
-                ? `<p class="text-[11px] text-stone-400 italic py-1">Belum ada item.</p>`
+                ? `<p class="text-[11px] text-stone-400 italic py-1">Tidak ada item pada kategori ini.</p>`
                 : items.map(item => `
                   <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-brand-cream/40 border border-stone-100 hover:border-brand-rose/60 transition">
                     <label onclick="toggleStarterPackItem('${item.id}')" class="flex items-start gap-2 cursor-pointer flex-1">
@@ -2283,8 +2462,8 @@
                       <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white text-stone-600 border border-stone-200/80">
                         ${item.target}
                       </span>
-                      <button type="button" onclick="deleteStarterPackItem('${item.id}')" class="text-stone-300 hover:text-rose-600 transition" title="Hapus">
-                        <i data-lucide="x" class="w-3 h-3"></i>
+                      <button type="button" onclick="deleteStarterPackItem('${item.id}')" class="p-1 text-stone-400 hover:text-rose-600 transition" title="Hapus item ini">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                       </button>
                     </div>
                   </div>
@@ -2297,8 +2476,6 @@
     }
 
     function renderStarterPack() {
-      normalizeStarterPackOwners();
-
       const ramaItems = state.starterPack.filter(sp => sp.owner === 'rama');
       const pasanganItems = state.starterPack.filter(sp => sp.owner === 'pasangan');
 
@@ -2328,7 +2505,7 @@
     }
 
     // =========================================================================
-    // 12. CHART.JS INITIALIZATION
+    // 13. CHART.JS INITIALIZATION
     // =========================================================================
     function initCharts() {
       const ctx = document.getElementById('allocationChart').getContext('2d');
@@ -2362,36 +2539,51 @@
       });
     }
 
-    // Initialize on Window Load
-// =========================================================================
-    // KONEKSI DATABASE GOOGLE SPREADSHEET (VERSI SIMPEL)
     // =========================================================================
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxGOR4oDjUr6NmdQ42kT_uTwpldgdCxVDhVe8H4PZx1RBU37FN5SRz3An1yVwwesgEJ9Q/exec'; // <-- Tempel link /exec di sini
-
+    // 14. DATABASE SYNC & INITIALIZATION
+    // =========================================================================
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxGOR4oDjUr6NmdQ42kT_uTwpldgdCxVDhVe8H4PZx1RBU37FN5SRz3An1yVwwesgEJ9Q/exec';
     let lastSavedJSON = '';
 
-    // 1. Ambil data dari Google Sheets saat web dibuka
-    async function loadData() {
+    function loadLocalDataFirst() {
       try {
-        showToast('Memuat...', 'Mengambil data dari Spreadsheet...', 'info');
-        const res = await fetch(API_URL);
-        const data = await res.json();
-        
-        if (data && data.budgetPos) {
-          state = data;
-          lastSavedJSON = JSON.stringify(state);
-          syncAllUI();
-          showToast('Berhasil!', 'Data berhasil dimuat dari Spreadsheet.');
-        } else {
-          lastSavedJSON = JSON.stringify(state);
-          saveData(); // Simpan data awal jika sheet masih kosong
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.budgetPos) {
+            state = {
+              ...cleanDefaultState,
+              ...parsed,
+              profile: { ...cleanDefaultState.profile, ...(parsed.profile || {}) }
+            };
+          }
         }
-      } catch (err) {
-        showToast('Info', 'Menggunakan data lokal.', 'warning');
+      } catch (e) {
+        // Fallback to cleanDefaultState
       }
     }
 
-    // 2. Kirim data ke Google Sheets
+    async function loadData() {
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        if (data && data.budgetPos) {
+          state = {
+            ...cleanDefaultState,
+            ...data,
+            profile: { ...cleanDefaultState.profile, ...(data.profile || {}) }
+          };
+          lastSavedJSON = JSON.stringify(state);
+          syncAllUI();
+        } else {
+          lastSavedJSON = JSON.stringify(state);
+          saveData();
+        }
+      } catch (err) {
+        lastSavedJSON = JSON.stringify(state);
+      }
+    }
+
     function saveData() {
       const currentJSON = JSON.stringify(state);
       lastSavedJSON = currentJSON;
@@ -2401,20 +2593,28 @@
         mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain' },
         body: currentJSON
-      });
+      }).catch(() => {});
     }
 
-    // 3. Cek otomatis setiap 2 detik: jika ada perubahan, langsung simpan!
     setInterval(() => {
       if (lastSavedJSON && JSON.stringify(state) !== lastSavedJSON) {
         saveData();
       }
     }, 2000);
 
-    // Jalankan aplikasi saat halaman dibuka
     window.onload = function() {
+      // Set default date inputs to today
+      const cpDateEl = document.getElementById('cp-date');
+      const txDateEl = document.getElementById('tx-date');
+      if (cpDateEl) cpDateEl.value = todayStr;
+      if (txDateEl) txDateEl.value = todayStr;
+
+      loadLocalDataFirst();
       initCharts();
       syncAllUI();
+      if (state.activeTab) {
+        switchTab(state.activeTab);
+      }
       loadData();
     };
   </script>
